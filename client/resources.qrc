@@ -2,6 +2,5 @@
     <qresource prefix="/">
         <file>src/css/styles.css</file>
         <file>src/js/main.js</file>
-        <file>src/html/index.html</file>
     </qresource>
 </RCC>
