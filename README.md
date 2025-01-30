@@ -38,7 +38,7 @@
    ```PowerShell
    python main.py
    ```
---
+---
 # Файловая архитектура проекта
 ```
 client/
