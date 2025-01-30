@@ -13,7 +13,8 @@
 - Двустороннее взаимодействие Python ↔ JavaScript
 - Поддержка стилей (CSS) и скриптов (JavaScript)
 - Кроссплатформенность (Windows/Linux/macOS)
-- Легко модифицируемый дисплей за счёт HTML/CSS/JavaScript
+- Легко модифицируемый интерфейс за счёт HTML/CSS/JavaScript
+- Доступна изменения с desktop на web решения
 
 ---
 
@@ -48,6 +49,7 @@ client/
 │   ├── css/
 │   │   │  
 │   │   └── styles.css
+│   │
 │   └── js/
 │        │  
 │        └── main.js
