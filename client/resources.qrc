@@ -1,6 +1,6 @@
 <RCC>
     <qresource prefix="/">
-        <file>src/css/styles.css</file>
-        <file>src/js/scripts.js</file>
+        <file>src/css/base.css</file>
+        <file>src/js/script.js</file>
     </qresource>
 </RCC>
