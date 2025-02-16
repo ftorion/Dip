@@ -52,7 +52,7 @@ client/
 │   │
 │   └── js/
 │        │  
-│        └── main.js
+│        └── scripts.js
 │  
 ├── templates/ #HTML-шаблоны
 │        │  
