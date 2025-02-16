@@ -48,15 +48,15 @@ client/
 │   │  
 │   ├── css/
 │   │   │  
-│   │   └── styles.css
+│   │   └── base.css
 │   │
 │   └── js/
 │        │  
-│        └── scripts.js
+│        └── script.js
 │  
 ├── templates/ #HTML-шаблоны
 │        │  
-│        └── index.html
+│        └── login.html
 │  
 ├── main.py # Основной код
 ├── resources.py # Фаел маршрутизации стилей внутри PySide6
