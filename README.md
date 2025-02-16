@@ -44,7 +44,8 @@
 
 ## Форма авторизации и регестрации
 
-![ form ]( https://github.com/user-attachments/assets/ba53edc7-ff38-44cc-8834-5226822dcde2 )
+<video src='video/v1.4.mp4' width=180/>
+
 ---
 # Файловая архитектура проекта
 ```
