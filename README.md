@@ -44,8 +44,7 @@
 
 ## Форма авторизации и регестрации
 
-![image](https://github.com/user-attachments/assets/c9245e10-d264-42cd-8fbd-61055d72893f)
-)](video/v1.4.mp4)
+[![Видео](https://github.com/user-attachments/assets/c9245e10-d264-42cd-8fbd-61055d72893f)](video/v1.4.mp4)
 
 ---
 # Файловая архитектура проекта
