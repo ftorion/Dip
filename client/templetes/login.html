@@ -10,23 +10,25 @@
 <div class="container" id="container">
 <div id="closeButton" class="close-button">×</div>
 	<div class="form-container sign-up-container">
-		<form action="#">
+		<form action="#" id="RegisterForm">
 			<h1>Регестрация</h1>
 			<span>Воспользуйся своим адресом электронной почты</span>
-			<input type="text" placeholder="Как тебя называть?" />
-			<input type="email" placeholder="Почта" />
-			<input type="password" placeholder="пароль" />
-			<button>Зарегистрироваться</button>
+			<input type="text"  id="UserName" placeholder="Как тебя называть?" />
+			<input type="email" id="UserEmail" placeholder="Почта" />
+			<input type="password" id="UserPassword" placeholder="пароль" />
+			<input type="password" id="UserPasswordConfirmation" placeholder="повторите пароль" />
+			<p id="passwordError" style="color: red; display: none;">Пароли не совпадают!</p>
+			<button id="SingUpB">Зарегистрироваться</button>
 		</form>
 	</div>
 	<div class="form-container sign-in-container">
-		<form action="#">
+		<form action="#" id ="loginForm">
 			<h1>Войти</h1>
 			<span>Воспользуйтесь своей учетной записью</span>
-			<input type="email" placeholder="Почта" />
-			<input type="password" placeholder="Пароль" />
+			<input type="email" id="UserNameLogin" placeholder="Почта" />
+			<input type="password" id="UserPasswordLogin" placeholder="Пароль" />
 			<a href="#">Забыли пароль?</a>
-			<button>Войти</button>
+			<button id="SingInB">Войти</button>
 		</form>
 	</div>
 	<div class="overlay-container">

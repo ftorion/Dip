@@ -1,4 +1,4 @@
-import sys
+import sys, json
 from PySide6.QtWidgets import QApplication
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWebChannel import QWebChannel
@@ -34,11 +34,18 @@ class DraggableWebView(QWebEngineView):
 
 
 class JSBridge(QObject):
+    def __init__(self):
+        super().__init__()
+
     @Slot()
     def closeWindow(self):
-        """Слот для закрытия окна из JavaScript"""
         if self.view:
             self.view.close()
+
+    @Slot(str)
+    def Request(self, res):
+        print("12312", res)
+    
 
 class Authorization(DraggableWebView):
     def __init__(self):
