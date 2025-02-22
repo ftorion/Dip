@@ -51,6 +51,7 @@ class Authorization(DraggableWebView):
     def __init__(self):
         super().__init__()
         # Настройки прозрачности
+        self.title = "test"
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.settings().setAttribute(QWebEngineSettings.ScrollAnimatorEnabled, False)
