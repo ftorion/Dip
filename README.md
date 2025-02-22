@@ -49,25 +49,32 @@
 ---
 # Файловая архитектура проекта
 ```
-client/
+dir
+│ 
+├──client/
+│  │ 
+│  ├── src/ # CSS/JS/Изображения
+│  │   │
+│  │   ├── css/
+│  │   │   │  
+│  │   │   └── base.css
+│  │   │
+│  │   └── js/
+│  │        │  
+│  │        └── script.js
+│  │  
+│  ├── templates/ #HTML-шаблоны
+│  │        │  
+│  │        └── login.html
+│  │  
+│  ├── main.py # Основной код
+│  ├── resources.py # Фаел маршрутизации стилей внутри PySide6
+│  ├── resources.qrc # Фаел HTML,JS,CSS
+│  ├── README.md
+│  └── requirements.txt # Библиотеки
 │
-├── src/ # CSS/JS/Изображения
-│   │  
-│   ├── css/
-│   │   │  
-│   │   └── base.css
-│   │
-│   └── js/
-│        │  
-│        └── script.js
-│  
-├── templates/ #HTML-шаблоны
-│        │  
-│        └── login.html
-│  
-├── main.py # Основной код
-├── resources.py # Фаел маршрутизации стилей внутри PySide6
-├── resources.qrc # Фаел HTML,JS,CSS
-├── README.md
-└── requirements.txt # Библиотеки
+└── server/
+      │
+      ├──main.py
+      └──.env
 ```
