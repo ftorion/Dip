@@ -1,166 +1,114 @@
-from sqlmodel import create_engine, SQLModel
+from sqlalchemy import Column, Integer, String, Text, Date, Boolean, ForeignKey, JSON
+from sqlalchemy.orm import relationshi, sessionmaker, relationship, create_engine
+from sqlalchemy.schema import Identity
+from sqlalchemy.ext.declarative import declarative_base
 
-engine = create_engine("postgresql://user:password@localhost/dbname")
+DATABASE_URL = "postgresql://username:password@localhost/dbname"
+engine = create_engine(DATABASE_URL)
 
-def create_db_and_tables():
-    SQLModel.metadata.create_all(engine)
-
-if __name__ == "__main__":
-    create_db_and_tables()
-
-
-from sqlmodel import create_engine, SQLModel
-
-engine = create_engine("postgresql://user:password@localhost/dbname")
-
-def create_db_and_tables():
-    SQLModel.metadata.create_all(engine)
-
-if __name__ == "__main__":
-    create_db_and_tables()
+Base = declarative_base()
+Base.metadata.create_all(engine)
+SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
-    from datetime import date, datetime
-from typing import Optional, List
-from sqlmodel import SQLModel, Field, Relationship
-from sqlalchemy import Column, JSON, Text
+class User(Base):
+    __tablename__ = 'user'
+    user_id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    Login = Column(Text, nullable=False)
+    Name = Column(String(255), nullable=False)
+    password_hash = Column(Text, nullable=False)
+    phone = Column(Text)
+    email = Column(Text, nullable=False)
+    surname = Column(String(255), nullable=False)
+    patronymic = Column(String(255))
+    created_at = Column(Date, nullable=False)
 
-# Базовый класс для наследования
-class BaseModel(SQLModel):
-    id: Optional[int] = Field(default=None, primary_key=True)
-
-# Модель пользователя
-class User(BaseModel, table=True):
-    __tablename__ = "users"
+class ChatProgect(Base):
+    __tablename__ = 'Chat_progect'
+    chat_id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    chat_name = Column(String(255), nullable=False)
+    created_at = Column(Date, nullable=False)
+    is_group_chat = Column(Boolean, nullable=False)
+    Creater = Column(Integer, ForeignKey('user.user_id'), nullable=False)
     
-    login: str = Field(index=True, unique=True)
-    name: str
-    password_hash: str
-    phone: Optional[str] = None
-    email: str = Field(index=True, unique=True)
-    surname: str
-    patronymic: Optional[str] = None
-    created_at: date = Field(default=date.today())
-    
-    # Relationships
-    created_chats: List["ChatProject"] = Relationship(back_populates="creator")
-    messages: List["Message"] = Relationship(back_populates="user")
-    project_participants: List["ProjectParticipant"] = Relationship(back_populates="user")
-    created_tasks: List["Task"] = Relationship(back_populates="task_creator")
+    creater = relationship("User")
 
-# Модель чата
-class ChatProject(BaseModel, table=True):
-    __tablename__ = "chat_projects"
+class ChatParticipant(Base):
+    __tablename__ = 'chat_participants'
+    user_id = Column(Integer, ForeignKey('user.user_id'), primary_key=True)
+    chat_id = Column(Integer, ForeignKey('Chat_progect.chat_id'), primary_key=True)
+    joined_at = Column(Date, nullable=False)
     
-    chat_name: str
-    created_at: date = Field(default=date.today())
-    is_group_chat: bool = False
-    creator_id: int = Field(foreign_key="users.id")
-    
-    # Relationships
-    creator: User = Relationship(back_populates="created_chats")
-    participants: List["ChatParticipant"] = Relationship(back_populates="chat")
-    messages: List["Message"] = Relationship(back_populates="chat")
+    chat = relationship("ChatProgect")
+    user = relationship("User")
 
-# Модель участников чата (Many-to-Many)
-class ChatParticipant(BaseModel, table=True):
-    __tablename__ = "chat_participants"
+class Message(Base):
+    __tablename__ = 'Message'
+    message_id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    chat_id = Column(Integer, ForeignKey('Chat_progect.chat_id'), nullable=False)
+    user_id = Column(Integer, ForeignKey('user.user_id'), nullable=False)
+    message_text = Column(Text, nullable=False)
+    sent_at = Column(Date, nullable=False)
     
-    user_id: int = Field(foreign_key="users.id")
-    chat_id: int = Field(foreign_key="chat_projects.id")
-    joined_at: date = Field(default=date.today())
-    
-    # Relationships
-    user: User = Relationship()
-    chat: ChatProject = Relationship(back_populates="participants")
+    chat = relationship("ChatProgect")
+    user = relationship("User")
 
-# Модель сообщений
-class Message(BaseModel, table=True):
-    __tablename__ = "messages"
+class Progect(Base):
+    __tablename__ = 'Progect'
+    Progect_id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    Progect_name = Column(String(255), nullable=False)
+    Creater = Column(Integer, ForeignKey('user.user_id'), nullable=False)
+    created_at = Column(Date, nullable=False)
     
-    chat_id: int = Field(foreign_key="chat_projects.id")
-    user_id: int = Field(foreign_key="users.id")
-    message_text: str = Field(sa_column=Column(Text))
-    sent_at: datetime = Field(default=datetime.now())
-    
-    # Relationships
-    chat: ChatProject = Relationship(back_populates="messages")
-    user: User = Relationship(back_populates="messages")
+    creater = relationship("User")
 
-# Модель проекта
-class Project(BaseModel, table=True):
-    __tablename__ = "projects"
+class RoleProgect(Base):
+    __tablename__ = 'Role_progect'
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    Role_Name = Column(String(255), nullable=False)
+    Role_rights = Column(JSON, nullable=False)
+    Progect = Column(Integer, ForeignKey('Progect.Progect_id'), nullable=False)
     
-    project_name: str
-    creator_id: int = Field(foreign_key="users.id")
-    created_at: date = Field(default=date.today())
-    
-    # Relationships
-    roles: List["RoleProject"] = Relationship(back_populates="project")
-    participants: List["ProjectParticipant"] = Relationship(back_populates="project")
-    tasks: List["Task"] = Relationship(back_populates="project")
+    progect = relationship("Progect")
 
-# Модель ролей проекта
-class RoleProject(BaseModel, table=True):
-    __tablename__ = "role_projects"
+class ProjectParticipant(Base):
+    __tablename__ = 'Project_participants'
+    id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    Progect_id = Column(Integer, ForeignKey('Progect.Progect_id'), nullable=False)
+    user_id = Column(Integer, ForeignKey('user.user_id'), nullable=False)
+    created_at = Column(Date, nullable=False)
+    id_Role = Column(Integer, ForeignKey('Role_progect.id'))
     
-    role_name: str
-    role_rights: dict = Field(sa_column=Column(JSON))
-    project_id: int = Field(foreign_key="projects.id")
-    
-    # Relationships
-    project: Project = Relationship(back_populates="roles")
-    participants: List["ProjectParticipant"] = Relationship(back_populates="role")
+    progect = relationship("Progect")
+    user = relationship("User")
+    role = relationship("RoleProgect")
 
-# Модель участников проекта (Many-to-Many с ролью)
-class ProjectParticipant(BaseModel, table=True):
-    __tablename__ = "project_participants"
+class Task(Base):
+    __tablename__ = 'Tasks'
+    Tasks_id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    Tasks_name = Column(Text, nullable=False)
+    Tasks_description = Column(Text, nullable=False)
+    Tasks_file = Column(Text)
+    Tasks_creater = Column(Integer, ForeignKey('user.user_id'), nullable=False)
+    created_at = Column(Date, nullable=False)
+    Progect_id = Column(Integer, ForeignKey('Progect.Progect_id'), nullable=False)
     
-    project_id: int = Field(foreign_key="projects.id")
-    user_id: int = Field(foreign_key="users.id")
-    created_at: date = Field(default=date.today())
-    role_id: Optional[int] = Field(foreign_key="role_projects.id")
-    
-    # Relationships
-    project: Project = Relationship(back_populates="participants")
-    user: User = Relationship(back_populates="project_participants")
-    role: Optional["RoleProject"] = Relationship(back_populates="participants")
+    creater = relationship("User")
+    progect = relationship("Progect")
 
-# Модель задач
-class Task(BaseModel, table=True):
-    __tablename__ = "tasks"
-    
-    task_name: str = Field(sa_column=Column(Text))
-    task_description: str = Field(sa_column=Column(Text))
-    task_file: Optional[str] = None  # Путь к файлу
-    task_creator_id: int = Field(foreign_key="users.id")
-    created_at: date = Field(default=date.today())
-    project_id: int = Field(foreign_key="projects.id")
-    
-    # Relationships
-    task_creator: User = Relationship(back_populates="created_tasks")
-    project: Project = Relationship(back_populates="tasks")
-    statuses: List["TaskStatus"] = Relationship(back_populates="task")
+class Status(Base):
+    __tablename__ = 'status'
+    status_id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    status_name = Column(String(255), nullable=False)
+    status_description = Column(Text, nullable=False)
 
-# Модель статусов
-class Status(BaseModel, table=True):
-    __tablename__ = "statuses"
+class TaskStatus(Base):
+    __tablename__ = 'Task_status'
+    Task_status_id = Column(Integer, Identity(start=1, increment=1), primary_key=True)
+    Task_is = Column(Integer, ForeignKey('Tasks.Tasks_id'), nullable=False)
+    executor = Column(Integer, ForeignKey('user.user_id'), nullable=False)
+    status_id = Column(Integer, ForeignKey('status.status_id'), nullable=False)
     
-    status_name: str
-    status_description: str = Field(sa_column=Column(Text))
-    
-    # Relationships
-    task_statuses: List["TaskStatus"] = Relationship(back_populates="status")
-
-# Модель статусов задач
-class TaskStatus(BaseModel, table=True):
-    __tablename__ = "task_statuses"
-    
-    task_id: int = Field(foreign_key="tasks.id")
-    executor_id: int = Field(foreign_key="users.id")
-    status_id: int = Field(foreign_key="statuses.id")
-    
-    # Relationships
-    task: Task = Relationship(back_populates="statuses")
-    executor: User = Relationship()
-    status: Status = Relationship(back_populates="task_statuses")
+    task = relationship("Task")
+    executor_user = relationship("User")
+    status = relationship("Status")
