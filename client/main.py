@@ -9,6 +9,14 @@ from PySide6.QtGui import QColor, QMouseEvent
 from PySide6.QtCore import Qt
 
 import resources
+import bcrypt
+import requests, os
+from dotenv import load_dotenv, set_key
+
+
+load_dotenv()
+BASE_URL = os.getenv("BASE_URL")
+
 
 class DraggableWebView(QWebEngineView):
     def __init__(self):
@@ -44,7 +52,49 @@ class JSBridge(QObject):
 
     @Slot(str)
     def Request(self, res):
-        print("12312", res)
+        obj= json.loads(res)
+        """"Запросы к серверу"""
+        if obj.get("type") == 'registret':
+            salt = bcrypt.gensalt()
+            password = str(obj.get("password"))
+            print(password)
+            bytes  = password.encode('utf-8') 
+            print(bytes)
+            password_hashed = bcrypt.hashpw(bytes , salt)
+            def register_user(username: str, password: str):
+                url = f"{BASE_URL}/register"
+                data = {
+                    "username": username,
+                    "password": password
+                        }
+                response = requests.post(url, json=data)
+                return response.json()
+            register_user(obj.get("username"), str(password_hashed))
+                
+
+
+        elif obj.get("type") == "singin":
+            salt = bcrypt.gensalt()
+            password_hashed = bcrypt.hashpw(obj.get("password"), salt)
+            
+
+            def login_user(username: str = obj.get("username"), password: str = password_hashed):
+                url = f"{BASE_URL}/login"
+                data = {
+                    "username": username,
+                    "password": password
+                }
+                response = requests.post(url, data=data)
+                print(response)
+                return response.json()
+            
+            token = login_user()
+
+            def save_tokens_to_env(access_token: str, refresh_token: str):
+                set_key(".env", "ACCESS_TOKEN", access_token)
+                set_key(".env", "REFRESH_TOKEN", refresh_token)
+            
+            save_tokens_to_env(token.get("access_token"), token.get("refresh_token"))
     
 
 class Authorization(DraggableWebView):

@@ -273,3 +273,7 @@ footer a {
 .close-button:hover {
   background-color: rgba(0, 0, 0, 0.8);
 }
+
+.error-border {
+    border: 2px solid red;
+}

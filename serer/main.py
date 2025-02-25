@@ -51,6 +51,9 @@ class Token(BaseModel):
 class TokenData(BaseModel):
     username: Optional[str] = None
 
+class RegisterRequest(BaseModel):
+    username: str
+    password: str
 # Вспомогательные функции
 def verify_password(plain_password, hashed_password):
     """Проверка пароля"""
@@ -106,18 +109,18 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
 
 # Эндпоинты
 @app.post("/register", response_model=dict)
-async def register(username: str, password: str):
+async def register(user: RegisterRequest):
     """Регистрация пользователя"""
-    if username in fake_users_db:
+    if user.username in fake_users_db:
         raise HTTPException(status_code=400, detail="Username already registered")
     
     # Выводим данные в консоль (вместо сохранения в БД)
-    print(f"New user registered: {username} with password: {password}")
+    print(f"New user registered: {user.username} with password: {user.password}")
     
     # Сохраняем пользователя (в реальном приложении нужно хеширование!)
-    fake_users_db[username] = {
-        "username": username,
-        "hashed_password": pwd_context.hash(password),
+    fake_users_db[user.username] = {
+        "username": user.username,
+        "hashed_password": pwd_context.hash(user.password),
         "disabled": False,
     }
     return {"message": "User registered successfully"}
