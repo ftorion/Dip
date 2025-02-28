@@ -57,22 +57,30 @@ function hideAllPanels() {
     activePanel = null;
     isPanelActive = false;
 }
-
+function hideSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    sidebar.classList.remove('active');
+    sidebarVisible = false;
+    document.getElementById('profileCard').classList.remove('active');
+}
 // Управление профилем
 function toggleProfile() {
     const profileCard = document.getElementById('profileCard');
+    const sidebar = document.getElementById('sidebar');
+    
+    if (!sidebar.classList.contains('active')) {
+        showSidebar();
+    }
+    
     profileCard.classList.toggle('active');
-    showSidebar();
     clearTimeout(sidebarTimeout);
 }
+
 
 // Управление уведомлениями
 function showNotifications() {
     const panel = document.getElementById('notificationsPanel');
     panel.classList.add('active');
-    setTimeout(() => {
-        panel.classList.remove('active');
-    }, 3000);
 }
 
 // Закрытие элементов при клике вне области
@@ -83,4 +91,71 @@ document.addEventListener('click', (e) => {
         hideAllPanels();
         document.getElementById('profileCard').classList.remove('active');
     }
+});
+
+const target = {
+    clicked: 0,
+    currentFollowers: 90,
+    btn: document.querySelector("a.btn"),
+    fw: document.querySelector("span.followers")
+  };
+  
+  const follow = () => {
+    target.clicked += 1;
+    target.btn.innerHTML = 'Following <i class="fas fa-user-times"></i>';
+  
+    if (target.clicked % 2 === 0) {
+      target.currentFollowers -= 1;
+      target.btn.innerHTML = 'Follow <i class="fas fa-user-plus"></i>';
+    }
+    else {
+      target.currentFollowers += 1;
+    }
+  
+    target.fw.textContent = target.currentFollowers;
+    target.btn.classList.toggle("following");
+  }
+
+  const trigger = document.querySelector('.notification-trigger');
+        const panel = document.querySelector('.notification-panel');
+        const closeBtn = document.querySelector('.close-btn');
+
+        // Переключение панели
+        trigger.addEventListener('click', (e) => {
+            e.stopPropagation();
+            panel.classList.toggle('active');
+        });
+
+        // Закрытие панели
+        closeBtn.addEventListener('click', () => {
+            panel.classList.remove('active');
+        });
+
+        // Закрытие при клике вне панели
+        document.addEventListener('click', (e) => {
+            if (!panel.contains(e.target) && !trigger.contains(e.target)) {
+                panel.classList.remove('active');
+            }
+        });
+
+// Toggle notifications panel
+function toggleNotifications() {
+    const panel = document.getElementById('notificationsPanel');
+    panel.classList.toggle('active');
+}
+
+// Закрытие при клике вне панели
+document.addEventListener('click', (e) => {
+    const panel = document.getElementById('notificationsPanel');
+    const trigger = document.querySelector('.notification-trigger');
+    
+    if (!panel.contains(e.target) && !trigger.contains(e.target)) {
+        panel.classList.remove('active');
+    }
+});
+
+// Обработчик клика на иконку уведомлений
+document.querySelector('.notification-trigger').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleNotifications();
 });

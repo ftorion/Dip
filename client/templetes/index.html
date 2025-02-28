@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Animated Sidebar Menu</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <link rel="stylesheet" href="qrc:/src/css/mainWindow.css">
     <script src="qrc:/src/js/scriptMainwindow.js"></script>
@@ -30,27 +29,27 @@
 
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-top">
-            <button class="sidebar-btn" data-tooltip="Home" onclick="showNotifications()">
+            <button class="sidebar-btn" data-tooltip="Уведомления" onclick="showNotifications()">
                 <i class="fas fa-home"></i>
             </button>
-            <button class="sidebar-btn" data-tooltip="Projects" onclick="togglePanel('projects')">
+            <button class="sidebar-btn" data-tooltip="Проекты" onclick="togglePanel('projects')">
                 <i class="fas fa-folder"></i>
             </button>
-            <button class="sidebar-btn" data-tooltip="Chats" onclick="togglePanel('chats')">
+            <button class="sidebar-btn" data-tooltip="Чаты" onclick="togglePanel('chats')">
                 <i class="fas fa-comments"></i>
             </button>
-            <button class="sidebar-btn" data-tooltip="Tasks">
+            <button class="sidebar-btn" data-tooltip="Задачи">
                 <i class="fas fa-tasks"></i>
             </button>
         </div>
         <div class="sidebar-bottom">
-            <button class="sidebar-btn" data-tooltip="Settings">
+            <button class="sidebar-btn" data-tooltip="Настройки">
                 <i class="fas fa-cog"></i>
             </button>
-            <button class="sidebar-btn" data-tooltip="Profile" onclick="toggleProfile()">
+            <button class="sidebar-btn" data-tooltip="Профиль" onclick="toggleProfile()">
                 <i class="fas fa-user"></i>
             </button>
-            <button class="sidebar-btn" data-tooltip="Logout">
+            <button class="sidebar-btn" data-tooltip="Выйти">
                 <i class="fas fa-sign-out-alt"></i>
             </button>
         </div>
@@ -178,16 +177,64 @@
 </div>
     </div>
     </div>
-
     <div class="profile-card" id="profileCard">
-        <h3>User Profile</h3>
-        <p>Email: user@example.com</p>
-        <p>Status: Online</p>
+    <div class="card">
+        <div class="ds-top"></div>
+        <div class="avatar-holder">
+            <img src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/1820405/profile/profile-512.jpg?1533058950" alt="John Doe">
+        </div>
+        <div class="name">
+            <a href="#" target="_blank">Пользователь</a>
+            <h6 title="Followers"><i class="fas fa-users"></i> <span class="followers">12</span></h6>
+        </div>
+        <div class="ds-info">
+            <div class="ds pens">
+                <h6 title="Number of pens created by the user">Задач <i class="fas fa-edit"></i></h6>
+                <p>29</p>
+            </div>
+            <div class="ds projects">
+                <h6 title="Number of projects created by the user">Проекты <i class="fas fa-project-diagram"></i></h6>
+                <p>0</p>
+            </div>
+            <div class="ds posts">
+                <h6 title="Number of posts">Чаты <i class="fas fa-comments"></i></h6>
+                <p>0</p>
+            </div>
+        </div>
     </div>
+</div>
+    </div>
+</div>
+    <div class="notification-panel" id="notificationsPanel">
+    <div class="panel-header">
+        <span class="panel-title">Уведомления (2)</span>
+        <button class="close-btn" onclick="toggleNotifications()">&times;</button>
+    </div>
+    <div class="notifications-list">
+        <!-- Пример уведомления -->
+        <div class="notification-item">
+            <div class="notification-icon">
+                <i class="fas fa-comment-dots"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title">Новое сообщение</div>
+                <div class="notification-text">Вам написал Иван: "Привет, как продвигается проект?"</div>
+                <div class="notification-time">5 минут назад</div>
+            </div>
+        </div>
 
-    <div class="notifications-panel" id="notificationsPanel">
-        <h3>Notifications</h3>
-        <p>No new notifications</p>
+        <!-- Еще одно уведомление -->
+        <div class="notification-item">
+            <div class="notification-icon" style="background: #43b581;">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <div class="notification-content">
+                <div class="notification-title">Задача выполнена</div>
+                <div class="notification-text">Задача "Дизайн интерфейса" отмечена как выполненная</div>
+                <div class="notification-time">2 часа назад</div>
+            </div>
+        </div>
     </div>
+</div>
 </body>
 </html>
