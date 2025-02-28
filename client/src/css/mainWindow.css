@@ -261,3 +261,247 @@ body {
 .create-btn:hover {
     background: #4752c4;
 }
+
+/* Контейнер для карточек проектов */
+.projects-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* Расстояние между карточками */
+    margin-top: 15px;
+    padding-right: 10px;
+    max-height: calc(100vh - 150px); /* Ограничение по высоте */
+    overflow-y: auto; /* Прокрутка при большом количестве карточек */
+}
+
+/* Стили для карточки проекта */
+.project-card {
+    position: relative;
+    background: rgba(32, 34, 37, 0.95);
+    border-radius: 12px;
+    min-height: 80px;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.project-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(92, 107, 192, 0.3);
+}
+
+.card-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(45deg, #4e54c8aa, #8f94fb33);
+    opacity: 0.3;
+    transition: opacity 0.3s ease;
+}
+
+.project-card:hover .card-gradient {
+    opacity: 0.6;
+}
+
+.card-content {
+    display: flex;
+    align-items: center;
+    padding: 12px;
+    width: 100%;
+}
+
+.project-icon {
+    width: 40px;
+    height: 40px;
+    background: #5865f2;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+    flex-shrink: 0;
+}
+
+.project-icon i {
+    font-size: 1.2rem;
+    color: white;
+}
+
+.project-info {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.project-title {
+    color: white;
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.project-status {
+    display: flex;
+    align-items: center;
+    font-size: 0.8rem;
+    color: #b9bbbe;
+}
+
+.progress-dot {
+    width: 6px;
+    height: 6px;
+    background: #3ba55c;
+    border-radius: 50%;
+    margin-right: 6px;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(59, 165, 92, 0.5); }
+    70% { box-shadow: 0 0 0 8px rgba(59, 165, 92, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(59, 165, 92, 0); }
+}
+
+/* Контейнер для карточек чатов */
+.chats-container {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+    padding-right: 10px;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+}
+
+/* Стили для карточки чата */
+.chat-card {
+    position: relative;
+    background: rgba(32, 34, 37, 0.95);
+    border-radius: 12px;
+    min-height: 80px;
+    backdrop-filter: blur(5px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+}
+
+.chat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(92, 107, 192, 0.3);
+}
+
+.user-avatar {
+    position: relative;
+    width: 45px;
+    height: 45px;
+    margin-right: 15px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border: 2px solid #5865f2;
+}
+
+.online-status {
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid #2f3136;
+}
+
+.online-status.active { background: #3ba55c; }
+.online-status.away { background: #faa61a; }
+.online-status.offline { background: #747f8d; }
+
+.chat-info {
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.chat-title {
+    color: white;
+    font-size: 0.95rem;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.chat-status {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.last-message {
+    color: #b9bbbe;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 200px;
+}
+
+.unread-count {
+    background: #5865f2;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    margin-left: 10px;
+}
+/* Полоса прокрутки для контейнеров */
+.projects-container::-webkit-scrollbar,
+.chats-container::-webkit-scrollbar {
+    width: 6px;
+}
+
+.projects-container::-webkit-scrollbar-track,
+.chats-container::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 3px;
+}
+
+.projects-container::-webkit-scrollbar-thumb,
+.chats-container::-webkit-scrollbar-thumb {
+    background: #202225;
+    border-radius: 3px;
+}
+
+/* Адаптация для маленьких экранов */
+@media (max-height: 600px) {
+    .project-card,
+    .chat-card {
+        min-height: 70px;
+        padding: 10px;
+    }
+
+    .project-icon,
+    .user-avatar {
+        width: 35px;
+        height: 35px;
+    }
+
+    .project-title,
+    .chat-title {
+        font-size: 0.9rem;
+    }
+
+    .project-status,
+    .last-message {
+        font-size: 0.75rem;
+    }
+}

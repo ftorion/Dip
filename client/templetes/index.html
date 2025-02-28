@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Animated Sidebar Menu</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="qrc:/src/css/mainWindow.css">
+    <script src="qrc:/src/js/scriptMainwindow.js"></script>
+    <script src="qrc:/qtwebchannel/qwebchannel.js"></script>
 </head>
 <body>
     <div class="context">
@@ -56,11 +59,124 @@
     <div class="popup-panel" id="projectsPanel">
         <input type="text" class="search-input" placeholder="Search projects...">
         <button class="create-btn">Create Project</button>
+        <div class="projects-container">
+    <!-- Карточка 1 -->
+    <div class="project-card glow-hover" onclick="pyBridge.openProject('123')">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+            <div class="project-icon">
+                <i class="fas fa-rocket"></i>
+            </div>
+            <div class="project-info">
+                <h3 class="project-title">SpaceX Dashboard</h3>
+                <div class="project-status">
+                    <span class="progress-dot"></span>
+                    <span class="status-text">65% Completed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка 2 -->
+    <div class="project-card glow-hover" onclick="pyBridge.openProject('124')">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+            <div class="project-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+            <div class="project-info">
+                <h3 class="project-title">Analytics Platform</h3>
+                <div class="project-status">
+                    <span class="progress-dot"></span>
+                    <span class="status-text">42% Completed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка 3 -->
+    <div class="project-card glow-hover" onclick="pyBridge.openProject('125')">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+            <div class="project-icon">
+                <i class="fas fa-mobile-alt"></i>
+            </div>
+            <div class="project-info">
+                <h3 class="project-title">Mobile App</h3>
+                <div class="project-status">
+                    <span class="progress-dot"></span>
+                    <span class="status-text">89% Completed</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Добавьте столько карточек, сколько нужно -->
+</div>
     </div>
 
     <div class="popup-panel" id="chatsPanel">
         <input type="text" class="search-input" placeholder="Search chats...">
         <button class="create-btn">Create Chat</button>
+        <div class="chat-list">
+        <div class="chats-container">
+    <!-- Карточка чата 1 -->
+    <div class="chat-card glow-hover" onclick="pyBridge.openChat('456')">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+            <div class="user-avatar">
+                <img src="qrc:/src/images/avatar1.jpg" alt="User 1" class="avatar-image">
+                <span class="online-status active"></span>
+            </div>
+            <div class="chat-info">
+                <h3 class="chat-title">Elon Musk</h3>
+                <div class="chat-status">
+                    <span class="last-message">We need to optimize the...</span>
+                    <span class="unread-count">3</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка чата 2 -->
+    <div class="chat-card glow-hover" onclick="pyBridge.openChat('457')">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+            <div class="user-avatar">
+                <img src="qrc:/src/images/avatar2.jpg" alt="User 2" class="avatar-image">
+                <span class="online-status away"></span>
+            </div>
+            <div class="chat-info">
+                <h3 class="chat-title">Mark Zuckerberg</h3>
+                <div class="chat-status">
+                    <span class="last-message">Let's discuss the new...</span>
+                    <span class="unread-count">1</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточка чата 3 -->
+    <div class="chat-card glow-hover" onclick="pyBridge.openChat('458')">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+            <div class="user-avatar">
+                <img src="qrc:/src/images/avatar3.jpg" alt="User 3" class="avatar-image">
+                <span class="online-status offline"></span>
+            </div>
+            <div class="chat-info">
+                <h3 class="chat-title">Jeff Bezos</h3>
+                <div class="chat-status">
+                    <span class="last-message">See you at the meeting</span>
+                    <span class="unread-count">0</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Добавьте столько карточек, сколько нужно -->
+</div>
+    </div>
     </div>
 
     <div class="profile-card" id="profileCard">
