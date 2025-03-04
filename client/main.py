@@ -10,7 +10,8 @@ from PySide6.QtCore import Qt
 
 import resources
 import bcrypt
-import requests, os
+import requests, os, json
+import hashlib
 from dotenv import load_dotenv, set_key
 
 
@@ -41,6 +42,13 @@ class DraggableWebView(QWebEngineView):
             event.accept()
 
 
+#запись перезапись токена
+def save_tokens_to_env(access_token: str, refresh_token: str):
+                set_key(".env", "ACCESS_TOKEN", access_token)
+                set_key(".env", "REFRESH_TOKEN", refresh_token)
+                return 
+
+#конектор для js
 class JSBridge(QObject):
     switchWindow = Signal(str)  # Обязательно объявите сигнал
     def __init__(self):
@@ -56,57 +64,58 @@ class JSBridge(QObject):
     @Slot(str)
     def Request(self, res):
         obj= json.loads(res)
+        #Функция для хеширования поролей
+        def hash_password(password):
+            return hashlib.sha256(password.encode()).hexdigest()
         """"Запросы к серверу"""
         if obj.get("type") == 'registret':
-            salt = bcrypt.gensalt()
-            password = str(obj.get("password"))
-            print(password)
-            bytes  = password.encode('utf-8') 
-            print(bytes)
-            password_hashed = bcrypt.hashpw(bytes , salt)
-            def register_user(username: str, password: str):
+            def register_user(username: str = obj.get("username"), password: str = obj.get("password"), email : str = obj.get('email')):
                 url = f"{BASE_URL}/register"
+                hash_pass = hash_password(password)
                 data = {
-                    "username": username,
-                    "password": password
+                        "login": f"{username}",
+                        "email": f"{email}",
+                        "password": f"{hash_pass}"
                         }
-                response = requests.post(url, json=data)
-                return response.json()
-            register_user(obj.get("username"), str(password_hashed))
-                
+                headers = {"Content-Type": "application/json"}
+                response = requests.post(url, data=json.dumps(data), headers=headers)
+                return response.status_code
+            
+            response = register_user()
+            if response == "200":
+                print("goot")
+            else:
+                print("asd")
 
 
         elif obj.get("type") == "singin":
-            self.switchWindow.emit("menu")
 
-            # salt = bcrypt.gensalt()
-            # password_hashed = bcrypt.hashpw(obj.get("password"), salt)
+            def login_user(username: str = obj.get("username"), password: str = obj.get("password")):
+                url = f"{BASE_URL}/login"
+                hash_pass = hash_password(password)
+                data = {
+                    "username": f"{username}",
+                    "password": f"{hash_pass}"
+                    }
+                response = requests.post(url, data=data)
+                token = response.json()
+                save_tokens_to_env(token.get("access_token"), token.get("refresh_token"))
+                del token
+                return response.status_code
             
 
-            # def login_user(username: str = obj.get("username"), password: str = password_hashed):
-            #     url = f"{BASE_URL}/login"
-            #     data = {
-            #         "username": username,
-            #         "password": password
-            #     }
-            #     response = requests.post(url, data=data)
-            #     print(response)
-            #     return response.json()
-            
-            # token = login_user()
-
-            # def save_tokens_to_env(access_token: str, refresh_token: str):
-            #     set_key(".env", "ACCESS_TOKEN", access_token)
-            #     set_key(".env", "REFRESH_TOKEN", refresh_token)
-            
-            # save_tokens_to_env(token.get("access_token"), token.get("refresh_token"))
+            response = login_user()
+            if response == 200:
+                self.switchWindow.emit("menu")
+            else:
+                print("Не верный логин или пароль")
     
 
 class Authorization(DraggableWebView):
     def __init__(self):
         super().__init__()
         # Настройки прозрачности
-        self.title = "test"
+        self.setWindowTitle("Effect")
         self.setAttribute(Qt.WA_TranslucentBackground)
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.settings().setAttribute(QWebEngineSettings.ScrollAnimatorEnabled, False)
@@ -155,6 +164,7 @@ class Authorization(DraggableWebView):
 class Menu(DraggableWebView):
     def __init__(self):
         super().__init__()
+        self.setWindowTitle("Effect")
         self.bridge = JSBridge()  # Инициализируем bridge для Menu
         self.bridge.view = self
         self.bridge.switchWindow.connect(self.handle_window_switch)
@@ -177,7 +187,6 @@ class Menu(DraggableWebView):
 
     def init_webview(self):
         self.page().setBackgroundColor(QColor(0, 0, 0, 0))
-        
         style =  self.page().setHtml(f"""{env.get_template("index.html").render()}""")
 
 if __name__ == "__main__":

@@ -25,13 +25,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const SingUpB = document.getElementById('SingUpB');
         const signInB = document.getElementById('SingInB');
-        const UserNameLogin = document.getElementById('UserNameLogin'); // Исправлено: добавлена буква 'd'
-        const UserPasswordLogin = document.getElementById('UserPasswordLogin');
+        const Login = document.getElementById('loginForm'); // Исправлено: добавлена буква 'd'
 
         if (signInB) {
             signInB.addEventListener('click', () => {
                 const formData = {
-                    type: "singin"
+                    type: "singin",
+                    username : Login.querySelector('#UserNameLogin').value,
+                    password : Login.querySelector('#UserPasswordLogin').value,
                 };
                 const jsonData = JSON.stringify(formData);
                 console.log(jsonData)

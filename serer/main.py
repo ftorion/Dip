@@ -1,17 +1,17 @@
-# Импорт необходимых библиотек
 from datetime import datetime, timedelta
 from typing import Optional
 
 from fastapi import Depends, FastAPI, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
-from passlib.context import CryptContext
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 import os
 from dotenv import load_dotenv
 
-#  Экземпляр FastAPI
+from model import create_database, User, SessionLocal
+
 app = FastAPI()
 
 # Конфигурация JWT
@@ -21,27 +21,38 @@ REFRESH_SECRET_KEY = os.getenv('REFRESH_SECRET_KEY')
 ALGORITHM = os.getenv('ALGORITHM')
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 REFRESH_TOKEN_EXPIRE_DAYS = 7
-# Настройки для хеширования паролей
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
-# Схема аутентификации
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
-# Временное хранилище пользователей
-fake_users_db = {
-    "admin": {
-        "username": "admin",
-        "hashed_password": pwd_context.hash("admin"),  # Хешируем пароль
-        "disabled": False,
-    }
-}
+
+
+def get_db():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+@app.on_event("startup")
+async def startup():
+    create_database()
 
 # Pydantic модели
-class User(BaseModel):
-    username: str
+class UserBase(BaseModel):
+    login: str
+    email: str
 
-class UserInDB(User):
-    hashed_password: str
+class UserCreate(UserBase):
+    password: str
+
+class UserResponse(UserBase):
+    name: Optional[str]
+    surname: Optional[str]
+    patronymic: Optional[str]
+    created_at: datetime
+
+    class Config:
+        orm_mode = True
 
 class Token(BaseModel):
     access_token: str
@@ -49,46 +60,39 @@ class Token(BaseModel):
     token_type: str
 
 class TokenData(BaseModel):
-    username: Optional[str] = None
+    login: Optional[str] = None
 
-class RegisterRequest(BaseModel):
-    username: str
-    password: str
+class LoginUser(BaseModel):
+    login: str
+    password : str
+
 # Вспомогательные функции
-def verify_password(plain_password, hashed_password):
-    """Проверка пароля"""
-    return pwd_context.verify(plain_password, hashed_password)
-
-def get_user(db, username: str):
-    """Получение пользователя из БД"""
-    if username in db:
-        user_dict = db[username]
-        return UserInDB(**user_dict)
+def get_user_by_login(db: Session, login: str):
+    return db.query(User).filter(User.login == login).first()
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
-    """Создание access токена"""
     to_encode = data.copy()
     if expires_delta:
         expire = datetime.utcnow() + expires_delta
     else:
         expire = datetime.utcnow() + timedelta(minutes=15)
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
+    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+
 
 def create_refresh_token(data: dict, expires_delta: Optional[timedelta] = None):
-    """Создание refresh токена"""
     to_encode = data.copy()
     if expires_delta:
         expire = datetime.utcnow() + expires_delta
     else:
         expire = datetime.utcnow() + timedelta(days=7)
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(to_encode, REFRESH_SECRET_KEY, algorithm=ALGORITHM)
-    return encoded_jwt
+    return jwt.encode(to_encode, REFRESH_SECRET_KEY, algorithm=ALGORITHM)
 
-async def get_current_user(token: str = Depends(oauth2_scheme)):
-    """Получение текущего пользователя по токену"""
+async def get_current_user(
+    token: str = Depends(oauth2_scheme), 
+    db: Session = Depends(get_db)
+):
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -96,54 +100,60 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
     )
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username: str = payload.get("sub")
-        if username is None:
+        login: str = payload.get("sub")
+        if login is None:
             raise credentials_exception
-        token_data = TokenData(username=username)
+        token_data = TokenData(login=login)
     except JWTError:
         raise credentials_exception
-    user = get_user(fake_users_db, username=token_data.username)
+    
+    user = get_user_by_login(db, login=token_data.login)
     if user is None:
         raise credentials_exception
     return user
 
 # Эндпоинты
-@app.post("/register", response_model=dict)
-async def register(user: RegisterRequest):
-    """Регистрация пользователя"""
-    if user.username in fake_users_db:
-        raise HTTPException(status_code=400, detail="Username already registered")
+@app.post("/register", response_model=UserResponse)
+async def register(user_data: UserCreate, db: Session = Depends(get_db)):
+    db_user = get_user_by_login(db, user_data.login)
+    if db_user:
+        raise HTTPException(status_code=400, detail="Login already registered")
+    new_user = User(
+        login=user_data.login,
+        password_hash=user_data.password,  # Хранение пароля в открытом виде
+        email=user_data.email,
+        created_at=datetime.now()
+    )
     
-    # Выводим данные в консоль (вместо сохранения в БД)
-    print(f"New user registered: {user.username} with password: {user.password}")
+    db.add(new_user)
+    db.commit()
+    db.refresh(new_user)
     
-    # Сохраняем пользователя (в реальном приложении нужно хеширование!)
-    fake_users_db[user.username] = {
-        "username": user.username,
-        "hashed_password": pwd_context.hash(user.password),
-        "disabled": False,
-    }
-    return {"message": "User registered successfully"}
+    return new_user
 
 @app.post("/login", response_model=Token)
-async def login(form_data: OAuth2PasswordRequestForm = Depends()):
-    """Аутентификация и получение токенов"""
-    user = get_user(fake_users_db, form_data.username)
-    if not user or not verify_password(form_data.password, user.hashed_password):
-        raise HTTPException(status_code=400, detail="Incorrect username or password")
+async def login(
+    form_data: OAuth2PasswordRequestForm = Depends(),
+    db: Session = Depends(get_db),
+):
+    user = get_user_by_login(db, form_data.username)
+    if not user or user.password_hash != form_data.password:  # Прямое сравнение паролей
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect login or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
     
-    # Выводим информацию об аутентификации в консоль
-    print(f"User authenticated: {form_data.username}")
-    
-    # Создаем токены
-    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
-        data={"sub": user.username}, expires_delta=access_token_expires
+        data={"sub": user.login}, 
+        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
     )
-    refresh_token_expires = timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
+    
     refresh_token = create_refresh_token(
-        data={"sub": user.username}, expires_delta=refresh_token_expires
+        data={"sub": user.login}, 
+        expires_delta=timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
     )
+    
     return {
         "access_token": access_token,
         "refresh_token": refresh_token,
@@ -151,24 +161,28 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends()):
     }
 
 @app.post("/refresh")
-async def refresh_token(refresh_token: str):
-    """Обновление access токена"""
+async def refresh_token(refresh_token: str, db: Session = Depends(get_db)):
     try:
         payload = jwt.decode(refresh_token, REFRESH_SECRET_KEY, algorithms=[ALGORITHM])
-        username: str = payload.get("sub")
-        if username is None:
+        login: str = payload.get("sub")
+        if login is None:
             raise HTTPException(status_code=401, detail="Invalid refresh token")
         
-        # Создаем новый access токен
+        # Проверка существования пользователя
+        user = get_user_by_login(db, login)
+        if not user:
+            raise HTTPException(status_code=401, detail="User not found")
+        
+        # Создание нового access токена
         access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
         new_access_token = create_access_token(
-            data={"sub": username}, expires_delta=access_token_expires
+            data={"sub": login}, expires_delta=access_token_expires
         )
         return {"access_token": new_access_token, "token_type": "bearer"}
     except JWTError:
         raise HTTPException(status_code=401, detail="Invalid refresh token")
 
-@app.get("/me", response_model=User)
+@app.get("/me", response_model=UserResponse)
 async def read_users_me(current_user: User = Depends(get_current_user)):
-    """Защищенный эндпоинт - информация о текущем пользователе"""
     return current_user
+
