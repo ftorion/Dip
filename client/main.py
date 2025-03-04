@@ -59,7 +59,7 @@ class JSBridge(QObject):
     @Slot()
     def closeWindow(self):
         if self.view:
-            self.view.close()
+            sys.exit(app.exec())
 
     @Slot(str)
     def Request(self, res):
@@ -187,7 +187,14 @@ class Menu(DraggableWebView):
 
     def init_webview(self):
         self.page().setBackgroundColor(QColor(0, 0, 0, 0))
-        style =  self.page().setHtml(f"""{env.get_template("index.html").render()}""")
+        self.update_template()  # Инициализация шаблона
+
+    def update_template(self, data=None):
+       
+        if data is None:
+            data = {}  # По умолчанию пустой словарь
+        html_content = env.get_template("index.html").render(data=data)
+        self.page().setHtml(html_content)
 
 if __name__ == "__main__":
     env = Environment(loader=FileSystemLoader("templetes"))
