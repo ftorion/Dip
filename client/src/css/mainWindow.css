@@ -11,20 +11,31 @@ body {
     overflow: hidden;
 }
 
+
 .context {
-    width: 100%;
-    position: absolute;
-    top: 50vh;
-    transform: translateY(-50%);
-    z-index: 1; /* Добавлен z-index */
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
 }
 
-.context h1 {
-    text-align: center;
-    color: #fff;
-    font-size: 50px;
-    text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+.Welcome{
+  text-align: center;
+  color: #fff;
+  font-size: 50px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
 }
+.statistic{
+  margin-top: 10%;
+  margin-left: 30%;
+  position: absolute;
+  width: 300;
+  height: 300;
+}
+
+
+
 
 .area {
     background: #4e54c8;
@@ -171,6 +182,7 @@ body {
     transition: all 0.3s ease;
     padding: 20px;
     color: #fff;
+    z-index: 100;
 }
 
 .sidebar.active ~ .popup-panel {

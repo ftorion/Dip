@@ -14,7 +14,15 @@ import requests, os, json
 import hashlib
 from dotenv import load_dotenv, set_key
 
+""""
+доделат отопражения проектов 
+сделать вкладку с проектами 
+доделать вкладку с сообщениями 
+доделать вкладку вкладку задачи 
+релизовать настройки и реазлизовать выход 
+доделать форму редактирования 
 
+"""
 load_dotenv()
 BASE_URL = os.getenv("BASE_URL")
 
@@ -143,7 +151,7 @@ class Authorization(DraggableWebView):
         # Добавляем CSS для прозрачности
         self.settings().setAttribute(QWebEngineSettings.LocalContentCanAccessRemoteUrls, True)
     
-        # CSS стиль для прозрачности
+        # CSS стиль
         style = """
         body { 
             background: transparent !important;
@@ -201,7 +209,7 @@ if __name__ == "__main__":
     app = QApplication(sys.argv)
     app.setAttribute(Qt.AA_UseDesktopOpenGL)  # Для лучшей производительности
     
-    # Устанавливаем стиль для прозрачности
+    # Устанавливаем стилей
     app.setStyleSheet("QWidget { background: transparent; }")
     window = Authorization()
     window.show()
