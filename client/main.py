@@ -19,7 +19,7 @@ from dotenv import load_dotenv, set_key
 сделать вкладку с проектами 
 доделать вкладку с сообщениями 
 доделать вкладку вкладку задачи 
-релизовать настройки и реазлизовать выход 
+релизовать настройки 
 доделать форму редактирования 
 
 """
@@ -117,6 +117,13 @@ class JSBridge(QObject):
                 self.switchWindow.emit("menu")
             else:
                 print("Не верный логин или пароль")
+
+
+    @Slot()
+    def quit_acaunt(self):
+        save_tokens_to_env("-", "-")
+        self.switchWindow.emit("auth")
+
     
 
 class Authorization(DraggableWebView):

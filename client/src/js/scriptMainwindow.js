@@ -3,6 +3,17 @@ let sidebarTimeout;
 let isPanelActive = false;
 let sidebarVisible = false;
 
+document.addEventListener("DOMContentLoaded", function () {
+    // Инициализация QWebChannel
+    new QWebChannel(qt.webChannelTransport, function (channel) {
+        window.pyBridge = channel.objects.pyBridge;
+    });
+});
+function logOut(){
+    if (window.pyBridge && typeof window.pyBridge.closeWindow === 'function') {
+        window.pyBridge.quit_acaunt();
+    }
+}
 // Управление боковой панелью
 document.addEventListener('mousemove', (e) => {
     if (e.clientX < 60 || document.querySelector('.sidebar:hover')) {

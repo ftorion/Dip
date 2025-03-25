@@ -91,5 +91,5 @@ document.addEventListener("DOMContentLoaded", function () {
                 }
             });
         }
-    }); // ← Добавлена недостающая закрывающая скобка для QWebChannel
-}); // ← Закрытие для DOMContentLoaded
+    });
+});
