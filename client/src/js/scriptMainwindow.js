@@ -14,6 +14,11 @@ function logOut(){
         window.pyBridge.quit_acaunt();
     }
 }
+function Frame(name){
+    if (window.pyBridge && typeof window.pyBridge.Frame === 'function'){
+        window.pyBridge.Frame(name)
+    }
+}
 // Управление боковой панелью
 document.addEventListener('mousemove', (e) => {
     if (e.clientX < 60 || document.querySelector('.sidebar:hover')) {

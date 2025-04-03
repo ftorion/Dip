@@ -1,0 +1,41 @@
+
+.container {
+    margin: 20px; /* Отступы со всех сторон */
+    width: calc(100% - 40px); /* Ширина минус левый+правый отступы */
+    overflow-x: auto; /* Прокрутка при малой ширине */
+  }
+  
+  table {
+    width: 100%;
+    min-width: 600px; /* Минимальная ширина таблицы */
+    border-collapse: collapse;
+    box-shadow: 0 0 20px rgba(0,0,0,0.1);
+    background: rgba(255,255,255,0.1);
+  }
+  
+  th, td {
+    padding: 15px;
+    background-color: rgba(255,255,255,0.2);
+    color: rgba(255, 255, 255, 0.7);
+    box-sizing: border-box; /* Учитываем padding в ширине */
+  }
+  
+  th {
+    text-align: left;
+    background-color: #2b2d30 !important;
+  }
+  
+  tbody tr:hover {
+    background-color: rgba(255,255,255,0.3);
+  }
+  
+  td:hover::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: -9999px;
+    bottom: -9999px;
+    z-index: -1;
+  }
+  

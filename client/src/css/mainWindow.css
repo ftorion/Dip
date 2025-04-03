@@ -33,7 +33,10 @@ body {
   width: 300;
   height: 300;
 }
-
+.task {
+  width: 100%;
+  position: absolute;
+}
 
 
 

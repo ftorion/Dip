@@ -14,15 +14,7 @@ import requests, os, json
 import hashlib
 from dotenv import load_dotenv, set_key
 
-""""
-доделат отопражения проектов 
-сделать вкладку с проектами 
-доделать вкладку с сообщениями 
-доделать вкладку вкладку задачи 
-релизовать настройки 
-доделать форму редактирования 
 
-"""
 load_dotenv()
 BASE_URL = os.getenv("BASE_URL")
 
@@ -50,7 +42,6 @@ class DraggableWebView(QWebEngineView):
             event.accept()
 
 
-#запись перезапись токена
 def save_tokens_to_env(access_token: str, refresh_token: str):
                 set_key(".env", "ACCESS_TOKEN", access_token)
                 set_key(".env", "REFRESH_TOKEN", refresh_token)
@@ -58,7 +49,7 @@ def save_tokens_to_env(access_token: str, refresh_token: str):
 
 #конектор для js
 class JSBridge(QObject):
-    switchWindow = Signal(str)  # Обязательно объявите сигнал
+    switchWindow = Signal(str)
     def __init__(self):
         super().__init__()
         self.view = None
@@ -72,10 +63,8 @@ class JSBridge(QObject):
     @Slot(str)
     def Request(self, res):
         obj= json.loads(res)
-        #Функция для хеширования поролей
         def hash_password(password):
             return hashlib.sha256(password.encode()).hexdigest()
-        """"Запросы к серверу"""
         if obj.get("type") == 'registret':
             def register_user(username: str = obj.get("username"), password: str = obj.get("password"), email : str = obj.get('email')):
                 url = f"{BASE_URL}/register"
@@ -90,11 +79,6 @@ class JSBridge(QObject):
                 return response.status_code
             
             response = register_user()
-            if response == "200":
-                print("goot")
-            else:
-                print("asd")
-
 
         elif obj.get("type") == "singin":
 
@@ -121,8 +105,19 @@ class JSBridge(QObject):
 
     @Slot()
     def quit_acaunt(self):
-        save_tokens_to_env("-", "-")
+        save_tokens_to_env(" ", " ")
         self.switchWindow.emit("auth")
+    
+    @Slot(str)
+    def Frame(self, res):
+        obj = str(res)
+        if self.current_window and isinstance(self.current_window, Menu):
+            if obj == "home":
+                self.current_window.update_template(data={"filename" : "templates/home.html"})
+            elif obj == "task":
+                self.current_window.update_template(data={"filename" : "templates/task_teble.html"})
+            elif obj == "settings":
+                self.current_window.update_template(data={"filename" : "templates/test_rule.html"})
 
     
 
@@ -149,16 +144,14 @@ class Authorization(DraggableWebView):
     def handle_window_switch(self, window_type):
         if window_type == "menu":
             self.menu = Menu()
+            self.menu.bridge.current_window = self.menu
             self.menu.show()
             self.close()
 
     def init_webview(self):
         self.page().setBackgroundColor(QColor(0, 0, 0, 0))  # Прозрачный фон
-        
-        # Добавляем CSS для прозрачности
         self.settings().setAttribute(QWebEngineSettings.LocalContentCanAccessRemoteUrls, True)
-    
-        # CSS стиль
+
         style = """
         body { 
             background: transparent !important;
@@ -205,10 +198,13 @@ class Menu(DraggableWebView):
         self.update_template()  # Инициализация шаблона
 
     def update_template(self, data=None):
-       
+        
         if data is None:
-            data = {}  # По умолчанию пустой словарь
-        html_content = env.get_template("index.html").render(data=data)
+            data = {
+                "filename" : "templates/home.html"
+            }
+        # Добавляем тип шаблона в данные
+        html_content = env.get_template("index.html").render(**data)
         self.page().setHtml(html_content)
 
 if __name__ == "__main__":

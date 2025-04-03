@@ -10,10 +10,7 @@
 </head>
 <body>
     <div class="context">
-        <div class="statistic">
-            <h1 class="Welcome">Начнём работу</h1>
-            {% include 'templates/home.html' %}
-        </div>
+    {% include filename %}
     </div>
     <div class="area">
         <ul class="circles">
@@ -31,7 +28,7 @@
     </div>
     <nav class="sidebar" id="sidebar">
         <div class="sidebar-top">
-            <button class="sidebar-btn" data-tooltip="Главная">
+            <button class="sidebar-btn" data-tooltip="Главная" onclick="Frame('home')">
                 <i class="fas fa-home"></i>
             </button>
             <button class="sidebar-btn" data-tooltip="Уведомления" onclick="showNotifications()">
@@ -43,12 +40,12 @@
             <button class="sidebar-btn" data-tooltip="Чаты" onclick="togglePanel('chats')">
                 <i class="fas fa-comments"></i>
             </button>
-            <button class="sidebar-btn" data-tooltip="Задачи">
-                <i class="fas fa-tasks"></i>
+            <button class="sidebar-btn" data-tooltip="Задачи" onclick="Frame('task')">
+                <i class= "fas fa-tasks" ></i>
             </button>
         </div>
         <div class="sidebar-bottom">
-            <button class="sidebar-btn" data-tooltip="Настройки">
+            <button class="sidebar-btn" data-tooltip="Настройки" onclick="Frame('setings')">
                 <i class="fas fa-cog"></i>
             </button>
             <button class="sidebar-btn" data-tooltip="Профиль" onclick="toggleProfile()">

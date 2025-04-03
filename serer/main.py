@@ -25,7 +25,6 @@ REFRESH_TOKEN_EXPIRE_DAYS = 7
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
 
-
 def get_db():
     db = SessionLocal()
     try:
