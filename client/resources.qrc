@@ -4,6 +4,7 @@
         <file>src/css/mainWindow.css</file>
         <file>src/css/style_statisyic.css</file>
         <file>src/css/task_table.css</file>
+        <file>src/css/create_project.css</file>
         <file>src/js/script.js</file>
         <file>src/js/scriptMainwindow.js</file>
     </qresource>

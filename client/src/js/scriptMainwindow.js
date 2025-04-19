@@ -99,6 +99,10 @@ function showNotifications() {
     panel.classList.add('active');
 }
 
+function showNotifications_Project() {
+    const panel = document.getElementById('notificationsPanel_Project');
+    panel.classList.add('active');
+}
 // Закрытие элементов при клике вне области
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.sidebar') && 
@@ -157,6 +161,10 @@ const target = {
 // Toggle notifications panel
 function toggleNotifications() {
     const panel = document.getElementById('notificationsPanel');
+    panel.classList.toggle('active');
+}
+function toggleNotifications_Ptogect() {
+    const panel = document.getElementById('notificationsPanel_Project');
     panel.classList.toggle('active');
 }
 

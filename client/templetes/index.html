@@ -59,7 +59,7 @@
 
     <div class="popup-panel" id="projectsPanel">
         <input type="text" class="search-input" placeholder="Search projects...">
-        <button class="create-btn">Create Project</button>
+        <button class="create-btn" onclick="showNotifications_Project()">Создать проект</button>
         <div class="projects-container">
     <!-- Карточка 1 -->
     <div class="project-card glow-hover" onclick="pyBridge.openProject('123')">
@@ -118,7 +118,7 @@
 
     <div class="popup-panel" id="chatsPanel">
         <input type="text" class="search-input" placeholder="Search chats...">
-        <button class="create-btn">Create Chat</button>
+        <button class="create-btn">Создать чат </button>
         <div class="chat-list">
         <div class="chats-container">
     <!-- Карточка чата 1 -->
@@ -175,7 +175,6 @@
         </div>
     </div>
 
-    <!-- Добавьте столько карточек, сколько нужно -->
 </div>
     </div>
     </div>
@@ -206,7 +205,26 @@
 </div>
     </div>
 </div>
-    <div class="notification-panel" id="notificationsPanel">
+<div class="notification-panel" id="notificationsPanel_Project">
+    <div class="panel-header">
+        <span class="panel-title">Создать Проект</span>
+        <button class="close-btn" onclick="toggleNotifications_Ptogect()">&times;</button>
+    </div>
+    <div class="notifications-list">
+        <div class="notification-item">
+            <div class="notification-icon">
+                <i class="fas fa-comment-dots"></i>
+            </div>
+            <div class="notification-content">
+                <div class="modal-content">
+                    <input type="text" class="modal-input" placeholder="ID пользователя" id="userId">
+                    <button class="modal-submit" onclick="submitChat()">Создать</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="notification-panel" id="notificationsPanel">
     <div class="panel-header">
         <span class="panel-title">Уведомления (2)</span>
         <button class="close-btn" onclick="toggleNotifications()">&times;</button>
