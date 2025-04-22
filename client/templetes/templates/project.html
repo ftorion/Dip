@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        :root {
+            --purple: #8a2be2;
+            --yellow: #ffd700;
+            --red: #ff6b6b;
+            --dark: #2c2c3a;
+            --light: #f8f9fa;
+        }
+        body {
+  background: linear-gradient(45deg,rgb(8, 17, 111),rgb(83, 48, 143), #6a82fb, #fc67fa);
+  background-size: 300% 300%;
+  animation: gradient 10s ease infinite;
+}
+
+@keyframes gradient {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+        html, body {
+        margin: 0;
+        height: 100%;
+        }
+
+        .context {
+            position: relative;
+            display: flex;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            background: transparent;
+        }
+        .container {
+            display: flex;
+            flex: 1;
+            backdrop-filter: blur(8px);
+            min-height: 100vh;
+            }
+
+        .members-area {
+            width: 250px;
+            background: #202326;
+            color: white;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+
+        .task-details-area {
+            width: 350px;
+            background: #202326;
+            padding: 15px;
+            color: white;
+        }
+
+        .member {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+            margin: 5px 0;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .member:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .member-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            color: var(--purple);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .tasks-area {
+            flex: 1;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px; 
+            overflow-y: auto;
+            height: calc(100vh - 100px); /* Фиксируем высоту */
+            }
+
+        .task {
+            background: #2f3136;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            flex-shrink: 0;
+            min-height: 70px; /* Фиксированная минимальная высота */
+            position: relative; /* Убеждаемся, что позиционирование корректно */
+            }
+
+        .task:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .task.selected {
+            border-left: 8px solid #4e54c8;
+        }
+
+        .task-title {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .task-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            background: #eee;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .task-detail {
+            margin-bottom: 20px;
+        }
+
+        .detail-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.3);
+            padding-bottom: 5px;
+        }
+
+        .detail-content {
+            background: rgba(255,255,255,0.1);
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            padding-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-left: auto;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        .btn-add-member {
+            background: var(--purple);
+            color: white;
+        }
+
+        .btn-create-task {
+            background: green;
+            color: var(--light);
+        }
+
+        .btn-delete-task {
+            background: var(--red);
+            color: white;
+        }
+
+        .btn-edit-task {
+            background: var(--purple);
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .modal-content button {
+            margin: 0 10px;
+            padding: 8px 20px;
+        }
+
+        .tasks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+    <div class="container">
+        <!-- Участники проекта -->
+        <div class="members-area">
+            <div class="section-title">
+                Участники проекта
+                <button class="btn-add-member" onclick="showAddMemberForm()">+ Добавить</button>
+            </div>
+            <div id="membersList"></div>
+        </div>
+
+        <!-- Список задач -->
+        <div class="tasks-area">
+            <div class="tasks-header">
+                <div class="button-group">
+                    <button class="btn-create-task" onclick="createNewTask()">Создать задачу</button>
+                    <button class="btn-delete-task" onclick="deleteSelectedTask()">Удалить задачу</button>
+                </div>
+            </div>
+            <div id="tasksList"></div>
+        </div>
+
+        <!-- Детали задачи -->
+        <div class="task-details-area">
+            <div class="section-title">
+                Детали задачи
+                <button class="btn-edit-task" onclick="editSelectedTask()">Изменить</button>
+            </div>
+            <div id="taskDetails">
+                <div class="task-detail">
+                    <div class="detail-title">Выберите задачу</div>
+                    <div class="detail-content">
+                        Нажмите на задачу в списке слева, чтобы увидеть детали
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="deleteMemberModal" class="modal">
+            <div class="modal-content">
+                <p>Удалить участника?</p>
+                <button onclick="confirmDeleteMember()">Удалить</button>
+                <button onclick="closeModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let members = [
+            { id: 1, name: "Иван Петров", role: "Team Lead" },
+            { id: 2, name: "Анна Сидорова", role: "Designer" },
+            { id: 3, name: "Сергей Иванов", role: "Developer" }
+        ];
+
+        let tasks = [
+            { 
+                id: 1,
+                title: "Разработка главного интерфейса",
+                description: "Создать адаптивный интерфейс с использованием React",
+                status: "В работе",
+                assignee: "Сергей Иванов",
+                deadline: "2023-12-31"
+            },
+            {
+                id: 2,
+                title: "Дизайн логотипа",
+                description: "Подготовить 3 варианта логотипа в корпоративных цветах",
+                status: "На проверке",
+                assignee: "Анна Сидорова",
+                deadline: "2023-11-30"
+            }
+        ];
+
+        let selectedMemberId = null;
+        let selectedTaskId = null;
+
+        // Рендеринг участников
+        function renderMembers() {
+            const membersList = document.getElementById('membersList');
+            membersList.innerHTML = members.map(member => `
+                <div class="member" onclick="showDeleteMemberModal(${member.id})">
+                    <div class="member-avatar">${member.name.split(' ').map(n => n[0]).join('')}</div>
+                    <div>
+                        <div>${member.name}</div>
+                        <small>${member.role}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Рендеринг задач
+        function renderTasks() {
+            const tasksList = document.getElementById('tasksList');
+            tasksList.innerHTML = tasks.map(task => `
+                <div class="task" data-task-id="${task.id}" onclick="showTaskDetails(${task.id})">
+                    <div class="task-title">${task.title}</div>
+                    <div class="task-status">${task.status}</div>
+                </div>
+            `).join('');
+        }
+
+        // Показать детали задачи
+        function showTaskDetails(taskId) {
+            selectedTaskId = taskId;
+            document.querySelectorAll('.task').forEach(task => task.classList.remove('selected'));
+            document.querySelector(`.task[data-task-id="${taskId}"]`).classList.add('selected');
+            
+            const task = tasks.find(t => t.id === taskId);
+            const taskDetails = document.getElementById('taskDetails');
+            
+            taskDetails.innerHTML = `
+                <div class="task-detail">
+                    <div class="detail-title">${task.title}</div>
+                    <div class="detail-content">${task.description}</div>
+                </div>
+                <div class="task-detail">
+                    <div class="detail-title">Статус</div>
+                    <div class="detail-content">${task.status}</div>
+                </div>
+                <div class="task-detail">
+                    <div class="detail-title">Ответственный</div>
+                    <div class="detail-content">${task.assignee}</div>
+                </div>
+                <div class="task-detail">
+                    <div class="detail-title">Срок</div>
+                    <div class="detail-content">${task.deadline}</div>
+                </div>
+            `;
+        }
+
+        // Модальные окна
+        function showDeleteMemberModal(memberId) {
+            selectedMemberId = memberId;
+            document.getElementById('deleteMemberModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('deleteMemberModal').style.display = 'none';
+        }
+
+        function confirmDeleteMember() {
+            members = members.filter(m => m.id !== selectedMemberId);
+            renderMembers();
+            closeModal();
+        }
+
+        // Работа с задачами
+        function createNewTask() {
+            const newTask = {
+                id: Date.now(),
+                title: "Новая задача",
+                description: "Описание задачи",
+                status: "Новая",
+                assignee: "Не назначен",
+                deadline: new Date().toISOString().split('T')[0]
+            };
+            tasks.push(newTask);
+            renderTasks();
+            showTaskDetails(newTask.id);
+        }
+
+        function deleteSelectedTask() {
+            if (!selectedTaskId) return;
+            tasks = tasks.filter(t => t.id !== selectedTaskId);
+            selectedTaskId = null;
+            document.getElementById('taskDetails').innerHTML = `
+                <div class="task-detail">
+                    <div class="detail-title">Выберите задачу</div>
+                    <div class="detail-content">
+                        Нажмите на задачу в списке слева, чтобы увидеть детали
+                    </div>
+                </div>
+            `;
+            renderTasks();
+        }
+
+        function editSelectedTask() {
+            if (!selectedTaskId) return;
+            const task = tasks.find(t => t.id === selectedTaskId);
+            const newTitle = prompt("Название задачи:", task.title);
+            const newDesc = prompt("Описание задачи:", task.description);
+            
+            if (newTitle) task.title = newTitle;
+            if (newDesc) task.description = newDesc;
+            
+            renderTasks();
+            showTaskDetails(selectedTaskId);
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', () => {
+            renderMembers();
+            renderTasks();
+        });
+    </script>
+</html>

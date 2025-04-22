@@ -62,7 +62,8 @@
         <button class="create-btn" onclick="showNotifications_Project()">Создать проект</button>
         <div class="projects-container">
     <!-- Карточка 1 -->
-    <div class="project-card glow-hover" onclick="pyBridge.openProject('123')">
+
+    <div class="project-card glow-hover" onclick="Frame('Project')">
         <div class="card-gradient"></div>
         <div class="card-content">
             <div class="project-icon">
@@ -117,8 +118,8 @@
     </div>
 
     <div class="popup-panel" id="chatsPanel">
-        <input type="text" class="search-input" placeholder="Search chats...">
-        <button class="create-btn">Создать чат </button>
+        <input type="text" class="search-input" placeholder="Поиск">
+        <button class="create-btn" onclick="showNotifications_Chat()">Создать чат </button>
         <div class="chat-list">
         <div class="chats-container">
     <!-- Карточка чата 1 -->
@@ -217,8 +218,27 @@
             </div>
             <div class="notification-content">
                 <div class="modal-content">
-                    <input type="text" class="modal-input" placeholder="ID пользователя" id="userId">
-                    <button class="modal-submit" onclick="submitChat()">Создать</button>
+                    <input type="text" class="search-input" placeholder="Введите названия" id="input_Project">
+                    <button class="create-btn">Создать чат </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="notification-panel" id="notificationsPanel_Chat">
+    <div class="panel-header">
+        <span class="panel-title">Создать Чат</span>
+        <button class="close-btn" onclick="toggleNotifications_Chat()">&times;</button>
+    </div>
+    <div class="notifications-list">
+        <div class="notification-item">
+            <div class="notification-icon">
+                <i class="fas fa-comment-dots"></i>
+            </div>
+            <div class="notification-content">
+                <div class="modal-content">
+                    <input type="text" class="search-input" placeholder="Введите id пользователея" id="input_chat">
+                    <button class="create-btn">Создать чат </button>
                 </div>
             </div>
         </div>

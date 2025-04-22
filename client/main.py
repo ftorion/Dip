@@ -120,6 +120,8 @@ class JSBridge(QObject):
                 self.current_window.update_template(data={"filename" : "templates/test_rule.html"})
             elif obj == "create_progect":
                 self.current_window.update_template(data={"filename" : "templates/create_project.html"})
+            elif obj == "Project": 
+                self.current_window.update_template(data={"filename" : "templates/project.html"})
 
     
 

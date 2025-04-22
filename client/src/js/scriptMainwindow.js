@@ -103,6 +103,11 @@ function showNotifications_Project() {
     const panel = document.getElementById('notificationsPanel_Project');
     panel.classList.add('active');
 }
+
+function showNotifications_Chat() {
+    const panel = document.getElementById('notificationsPanel_Chat');
+    panel.classList.add('active');
+}
 // Закрытие элементов при клике вне области
 document.addEventListener('click', (e) => {
     if (!e.target.closest('.sidebar') && 
@@ -165,6 +170,10 @@ function toggleNotifications() {
 }
 function toggleNotifications_Ptogect() {
     const panel = document.getElementById('notificationsPanel_Project');
+    panel.classList.toggle('active');
+}
+function toggleNotifications_Chat() {
+    const panel = document.getElementById('notificationsPanel_Chat');
     panel.classList.toggle('active');
 }
 
