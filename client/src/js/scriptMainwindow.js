@@ -19,6 +19,19 @@ function Frame(name){
         window.pyBridge.Frame(name)
     }
 }
+
+function Create(typers){
+    if (window.pyBridge && typeof window.pyBridge.Creare === 'function'){
+        if (typers === "Chat"){
+            const text = document.getElementById('input_chat').value;
+            window.pyBridge.Creare(typers, text)
+        }
+        else if (typers === "Project"){
+            const text = document.getElementById('input_Project').value;
+            window.pyBridge.Creare(typers, text)
+        }
+    }
+}
 // Управление боковой панелью
 document.addEventListener('mousemove', (e) => {
     if (e.clientX < 60 || document.querySelector('.sidebar:hover')) {
@@ -162,7 +175,6 @@ const target = {
                 panel.classList.remove('active');
             }
         });
-
 // Toggle notifications panel
 function toggleNotifications() {
     const panel = document.getElementById('notificationsPanel');

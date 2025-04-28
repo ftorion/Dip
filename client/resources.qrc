@@ -5,7 +5,11 @@
         <file>src/css/style_statisyic.css</file>
         <file>src/css/task_table.css</file>
         <file>src/css/create_project.css</file>
+        <file>src/css/project.css</file>
+        <file>src/css/chat.css</file>
         <file>src/js/script.js</file>
         <file>src/js/scriptMainwindow.js</file>
+        <file>src/js/project.js</file>
+        <file>src/js/chat.js</file>
     </qresource>
 </RCC>

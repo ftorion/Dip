@@ -10,10 +10,11 @@ from PySide6.QtCore import Qt
 
 import resources
 import bcrypt
-import requests, os, json
-import hashlib
+import os, json
 from dotenv import load_dotenv, set_key
+from api_request import APIClient
 
+client = APIClient()
 
 load_dotenv()
 BASE_URL = os.getenv("BASE_URL")
@@ -42,14 +43,10 @@ class DraggableWebView(QWebEngineView):
             event.accept()
 
 
-def save_tokens_to_env(access_token: str, refresh_token: str):
-                set_key(".env", "ACCESS_TOKEN", access_token)
-                set_key(".env", "REFRESH_TOKEN", refresh_token)
-                return 
-
 #конектор для js
 class JSBridge(QObject):
     switchWindow = Signal(str)
+
     def __init__(self):
         super().__init__()
         self.view = None
@@ -63,39 +60,14 @@ class JSBridge(QObject):
     @Slot(str)
     def Request(self, res):
         obj= json.loads(res)
-        def hash_password(password):
-            return hashlib.sha256(password.encode()).hexdigest()
         if obj.get("type") == 'registret':
             def register_user(username: str = obj.get("username"), password: str = obj.get("password"), email : str = obj.get('email')):
-                url = f"{BASE_URL}/register"
-                hash_pass = hash_password(password)
-                data = {
-                        "login": f"{username}",
-                        "email": f"{email}",
-                        "password": f"{hash_pass}"
-                        }
-                headers = {"Content-Type": "application/json"}
-                response = requests.post(url, data=json.dumps(data), headers=headers)
-                return response.status_code
-            
+                return client.register(username, password, email)
             response = register_user()
 
         elif obj.get("type") == "singin":
-
             def login_user(username: str = obj.get("username"), password: str = obj.get("password")):
-                url = f"{BASE_URL}/login"
-                hash_pass = hash_password(password)
-                data = {
-                    "username": f"{username}",
-                    "password": f"{hash_pass}"
-                    }
-                response = requests.post(url, data=data)
-                token = response.json()
-                save_tokens_to_env(token.get("access_token"), token.get("refresh_token"))
-                del token
-                return response.status_code
-            
-
+                return client.login(username, password)
             response = login_user()
             if response == 200:
                 self.switchWindow.emit("menu")
@@ -105,9 +77,14 @@ class JSBridge(QObject):
 
     @Slot()
     def quit_acaunt(self):
-        save_tokens_to_env(" ", " ")
         self.switchWindow.emit("auth")
     
+    @Slot(str, str)
+    def Creare(self, typers, res):
+        if str(typers) == "Chat":
+            client.create_chat(res)
+        elif str(typers) == "Project":
+            client.create_project(res)
     @Slot(str)
     def Frame(self, res):
         obj = str(res)
@@ -122,6 +99,8 @@ class JSBridge(QObject):
                 self.current_window.update_template(data={"filename" : "templates/create_project.html"})
             elif obj == "Project": 
                 self.current_window.update_template(data={"filename" : "templates/project.html"})
+            elif obj == "Chat":
+                self.current_window.update_template(data={"filename" : "templates/chat.html"})
 
     
 
@@ -202,13 +181,17 @@ class Menu(DraggableWebView):
         self.update_template()  # Инициализация шаблона
 
     def update_template(self, data=None):
-        
         if data is None:
             data = {
                 "filename" : "templates/home.html"
             }
         # Добавляем тип шаблона в данные
-        html_content = env.get_template("index.html").render(**data)
+        data_up = {
+            "Chat" : client.get_all_chats(),
+            "project" : client.get_projects(),
+            "task" : client.get_assigned_tasks(),
+        }
+        html_content = env.get_template("index.html").render(**data, **data_up)
         self.page().setHtml(html_content)
 
 if __name__ == "__main__":

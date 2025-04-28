@@ -1,30 +1,32 @@
 from datetime import datetime, timedelta
 from typing import Optional
-
-from fastapi import Depends, FastAPI, HTTPException, status
-from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
-from jose import JWTError, jwt
-from pydantic import BaseModel
-from sqlalchemy.orm import Session
-
 import os
 from dotenv import load_dotenv
 
-from model import create_database, User, SessionLocal
+from fastapi import FastAPI, Depends, HTTPException, status, Query
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from jose import JWTError, jwt
+from passlib.context import CryptContext
+from sqlalchemy.orm import Session
 
+from model import SessionLocal, create_database, User, ChatProject, ChatParticipant, Project, Task, ProjectParticipant, Message, TaskStatus, Status
+from schemas import *
+from sqlalchemy.orm import load_only
+
+load_dotenv()
 app = FastAPI()
 
-# Конфигурация JWT
-load_dotenv()
-SECRET_KEY = os.getenv('SECRET_KEY')
-REFRESH_SECRET_KEY = os.getenv('REFRESH_SECRET_KEY')
-ALGORITHM = os.getenv('ALGORITHM')
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
-REFRESH_TOKEN_EXPIRE_DAYS = 7
+# Конфигурация
+SECRET_KEY = os.getenv("SECRET_KEY")
+REFRESH_SECRET_KEY = os.getenv("REFRESH_SECRET_KEY")
+ALGORITHM = os.getenv("ALGORITHM", "HS256")
+ACCESS_TOKEN_EXPIRE = 30  # minutes
+REFRESH_TOKEN_EXPIRE = 7  # days
 
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="login")
 
-
+# Dependency
 def get_db():
     db = SessionLocal()
     try:
@@ -36,62 +38,27 @@ def get_db():
 async def startup():
     create_database()
 
-# Pydantic модели
-class UserBase(BaseModel):
-    login: str
-    email: str
+# Auth utils
+def verify_password(plain_password, hashed_password):
+    return pwd_context.verify(plain_password, hashed_password)
 
-class UserCreate(UserBase):
-    password: str
+def get_password_hash(password):
+    return pwd_context.hash(password)
 
-class UserResponse(UserBase):
-    name: Optional[str]
-    surname: Optional[str]
-    patronymic: Optional[str]
-    created_at: datetime
+def create_access_token(data: dict):
+    expires = datetime.utcnow() + timedelta(minutes=ACCESS_TOKEN_EXPIRE)
+    data.update({"exp": expires})
+    return jwt.encode(data, SECRET_KEY, algorithm=ALGORITHM)
 
-    class Config:
-        orm_mode = True
-
-class Token(BaseModel):
-    access_token: str
-    refresh_token: str
-    token_type: str
-
-class TokenData(BaseModel):
-    login: Optional[str] = None
-
-class LoginUser(BaseModel):
-    login: str
-    password : str
-
-# Вспомогательные функции
-def get_user_by_login(db: Session, login: str):
-    return db.query(User).filter(User.login == login).first()
-
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None):
-    to_encode = data.copy()
-    if expires_delta:
-        expire = datetime.utcnow() + expires_delta
-    else:
-        expire = datetime.utcnow() + timedelta(minutes=15)
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
-
-
-def create_refresh_token(data: dict, expires_delta: Optional[timedelta] = None):
-    to_encode = data.copy()
-    if expires_delta:
-        expire = datetime.utcnow() + expires_delta
-    else:
-        expire = datetime.utcnow() + timedelta(days=7)
-    to_encode.update({"exp": expire})
-    return jwt.encode(to_encode, REFRESH_SECRET_KEY, algorithm=ALGORITHM)
+def create_refresh_token(data: dict):
+    expires = datetime.utcnow() + timedelta(days=REFRESH_TOKEN_EXPIRE)
+    data.update({"exp": expires})
+    return jwt.encode(data, REFRESH_SECRET_KEY, algorithm=ALGORITHM)
 
 async def get_current_user(
     token: str = Depends(oauth2_scheme), 
     db: Session = Depends(get_db)
-):
+) -> User:
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Could not validate credentials",
@@ -102,86 +69,343 @@ async def get_current_user(
         login: str = payload.get("sub")
         if login is None:
             raise credentials_exception
-        token_data = TokenData(login=login)
     except JWTError:
         raise credentials_exception
     
-    user = get_user_by_login(db, login=token_data.login)
+    user = db.query(User).filter(User.login == login).first()
     if user is None:
         raise credentials_exception
     return user
 
 # Эндпоинты
 @app.post("/register", response_model=UserResponse)
-async def register(user_data: UserCreate, db: Session = Depends(get_db)):
-    db_user = get_user_by_login(db, user_data.login)
+def register(user: UserCreate, db: Session = Depends(get_db)):
+    db_user = db.query(User).filter(User.login == user.login).first()
     if db_user:
         raise HTTPException(status_code=400, detail="Login already registered")
+    
+    hashed_password = get_password_hash(user.password)
     new_user = User(
-        login=user_data.login,
-        password_hash=user_data.password,  # Хранение пароля в открытом виде
-        email=user_data.email,
+        login=user.login,
+        password_hash=hashed_password,
+        email=user.email,
         created_at=datetime.now()
     )
     
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
-    
     return new_user
 
 @app.post("/login", response_model=Token)
-async def login(
+def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
-    db: Session = Depends(get_db),
+    db: Session = Depends(get_db)
 ):
-    user = get_user_by_login(db, form_data.username)
-    if not user or user.password_hash != form_data.password:  # Прямое сравнение паролей
+    user = db.query(User).filter(User.login == form_data.username).first()
+    if not user or not verify_password(form_data.password, user.password_hash):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Incorrect login or password",
-            headers={"WWW-Authenticate": "Bearer"},
         )
     
-    access_token = create_access_token(
-        data={"sub": user.login}, 
-        expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-    )
-    
-    refresh_token = create_refresh_token(
-        data={"sub": user.login}, 
-        expires_delta=timedelta(days=REFRESH_TOKEN_EXPIRE_DAYS)
-    )
-    
     return {
-        "access_token": access_token,
-        "refresh_token": refresh_token,
+        "access_token": create_access_token({"sub": user.login}),
+        "refresh_token": create_refresh_token({"sub": user.login}),
         "token_type": "bearer",
     }
 
-@app.post("/refresh")
-async def refresh_token(refresh_token: str, db: Session = Depends(get_db)):
-    try:
-        payload = jwt.decode(refresh_token, REFRESH_SECRET_KEY, algorithms=[ALGORITHM])
-        login: str = payload.get("sub")
-        if login is None:
-            raise HTTPException(status_code=401, detail="Invalid refresh token")
-        
-        # Проверка существования пользователя
-        user = get_user_by_login(db, login)
-        if not user:
-            raise HTTPException(status_code=401, detail="User not found")
-        
-        # Создание нового access токена
-        access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
-        new_access_token = create_access_token(
-            data={"sub": login}, expires_delta=access_token_expires
-        )
-        return {"access_token": new_access_token, "token_type": "bearer"}
-    except JWTError:
-        raise HTTPException(status_code=401, detail="Invalid refresh token")
-
 @app.get("/me", response_model=UserResponse)
-async def read_users_me(current_user: User = Depends(get_current_user)):
+def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
 
+@app.post("/create_project", response_model=ProjectResponse)
+def create_project(
+    project: ProjectCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    new_project = Project(
+        project_name=project.project_name,
+        creater_id=current_user.user_id,
+        created_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    )
+    
+    db.add(new_project)
+    db.commit()
+    db.refresh(new_project)
+    # Add creator to participants
+    participant = ProjectParticipant(
+        project_id=new_project.project_id,
+        user_id=current_user.user_id,
+        created_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    )
+    db.add(participant)
+    db.commit()
+    
+    return new_project
+
+@app.delete("/del_project/{project_id}")
+def delete_project(project_id: int,current_user: User = Depends(get_current_user), db: Session = Depends(get_db)): 
+    project = db.query(Project).get(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    if project.creater_id != current_user.user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    db.delete(project)
+    db.commit()
+    return {"message": "Project deleted"}
+
+@app.post("/create_chat")
+def create_chat(
+    chat_data: ChatCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    user2 = db.query(User).get(chat_data.user2_id)
+    if not user2:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    new_chat = ChatProject(
+        chat_name=f"{current_user.login} & {user2.login}",
+        created_at=datetime.now(),
+        is_group_chat=False,
+        creater_id=current_user.user_id
+    )
+    
+    db.add(new_chat)
+    db.commit()
+    
+    # Add participants
+    participants = [
+        ChatParticipant(user_id=current_user.user_id, chat_id=new_chat.chat_id, joined_at=datetime.now()),
+        ChatParticipant(user_id=user2.user_id, chat_id=new_chat.chat_id, joined_at=datetime.now())
+    ]
+    db.add_all(participants)
+    db.commit()
+    
+    return {"chat_id": new_chat.chat_id}
+
+@app.post("/create_task", response_model=TaskResponse)
+def create_task(
+    task_data: TaskCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    project = db.query(Project).get(task_data.project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Check permissions
+    if project.creater_id != current_user.user_id:
+        participant = db.query(ProjectParticipant).filter(
+            ProjectParticipant.project_id == task_data.project_id,
+            ProjectParticipant.user_id == current_user.user_id
+        ).first()
+        if not participant:
+            raise HTTPException(status_code=403, detail="No access")
+    
+    new_task = Task(
+        task_name=task_data.task_name,
+        task_description=task_data.description,
+        creator_id=current_user.user_id,
+        created_at=datetime.now(),
+        project_id=task_data.project_id
+    )
+    
+    db.add(new_task)
+    db.commit()
+    db.refresh(new_task)
+    return new_task
+
+@app.get("/get_projects", response_model=list[ProjectResponse])
+def get_projects(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    participated = db.query(Project).join(ProjectParticipant).filter(
+        ProjectParticipant.user_id == current_user.user_id
+    ).all()
+    return participated
+
+@app.delete("/del_task/{task_id}", response_model=DeleteResponse)
+def delete_task(
+    task_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    # Получаем задачу
+    task = db.query(Task).filter(Task.task_id == task_id).first()
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    
+    # Проверяем права доступа
+    project = db.query(Project).filter(Project.project_id == task.project_id).first()
+    
+    # Может удалять создатель задачи или создатель проекта
+    if task.creator_id != current_user.user_id and project.creater_id != current_user.user_id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You don't have permission to delete this task"
+        )
+    
+    # Удаляем связанные статусы задачи
+    db.query(TaskStatus).filter(TaskStatus.task_id == task_id).delete()
+    
+    # Удаляем саму задачу
+    db.delete(task)
+    db.commit()
+    
+    return {"message": "Task deleted successfully"}
+
+@app.get("/chats/", response_model=list[ChatResponse])
+def get_user_chats(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Получение списка чатов текущего пользователя"""
+    try:
+        # Явное указание условия JOIN и жадная загрузка
+        chats = db.query(ChatProject).\
+        join(ChatParticipant, ChatProject.chat_id == ChatParticipant.chat_id).\
+        options(
+            load_only(
+                ChatProject.chat_id,
+                ChatProject.chat_name,
+                ChatProject.created_at,
+                ChatProject.is_group_chat,
+                ChatProject.creater_id
+            )
+        ).\
+        filter(ChatParticipant.user_id == current_user.user_id).\
+        all()
+            
+        return chats
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Database error: {str(e)}"
+        )
+
+
+@app.get("/chats/{chat_id}/messages", response_model=list[MessageResponse])
+async def get_chat_messages(
+    chat_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Получение сообщений из чата"""
+    participant = db.query(ChatParticipant).filter(
+        ChatParticipant.chat_id == chat_id,
+        ChatParticipant.user_id == current_user.user_id
+    ).first()
+    
+    if not participant:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not a participant of this chat"
+        )
+    
+    messages = db.query(Message).filter(
+        Message.chat_id == chat_id
+    ).order_by(Message.sent_at.asc()).all()
+    
+    return messages
+
+@app.post("/chats/{chat_id}/messages", response_model=MessageResponse)
+async def send_message(
+    chat_id: int,
+    message_data: MessageCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Отправка сообщения в чат"""
+    participant = db.query(ChatParticipant).filter(
+        ChatParticipant.chat_id == chat_id,
+        ChatParticipant.user_id == current_user.user_id
+    ).first()
+    
+    if not participant:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="You are not a participant of this chat"
+        )
+    
+    new_message = Message(
+        chat_id=chat_id,
+        user_id=current_user.user_id,
+        message_text=message_data.message_text,
+        sent_at=datetime.now()
+    )
+    
+    db.add(new_message)
+    db.commit()
+    db.refresh(new_message)
+    
+    return new_message
+
+@app.delete("/del_chat/{chat_id}")
+def delete_chat(
+    chat_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """Удаление чата"""
+    chat = db.query(ChatProject).get(chat_id)
+    if not chat:
+        raise HTTPException(status_code=404, detail="Chat not found")
+    
+    if chat.creater_id != current_user.user_id:
+        raise HTTPException(status_code=403, detail="Not authorized")
+    
+    # Удаляем связанные сообщения и участников
+    db.query(Message).filter(Message.chat_id == chat_id).delete()
+    db.query(ChatParticipant).filter(ChatParticipant.chat_id == chat_id).delete()
+    
+    db.delete(chat)
+    db.commit()
+    return {"message": "Chat deleted successfully"}
+
+@app.get("/assigned", response_model=list[AssignedTaskResponse])
+def get_assigned_tasks(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    Получение списка задач, назначенных текущему пользователю
+    """
+    try:
+        # Явное указание условия JOIN
+        assigned_tasks = db.query(Task)\
+            .join(TaskStatus, Task.task_id == TaskStatus.task_id)\
+            .filter(TaskStatus.executor_id == current_user.user_id)\
+            .all()
+
+        result = []
+        for task in assigned_tasks:
+            status = db.query(Status).get(task.status_id)
+            project = db.query(Project).get(task.project_id)
+
+            result.append({
+                "task_id": task.task_id,
+                "task_name": task.task_name,
+                "description": task.task_description,
+                "status": status.status_name if status else "Не указан",
+                "project_name": project.project_name if project else "Не указан",
+                "created_at": task.created_at,
+                "deadline": task.deadline,
+                "project_id": task.project_id
+            })
+            
+        return result  # Возвращаем результат ВНЕ блока try
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Ошибка при получении задач: {str(e)}"
+        )
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run(app, host="0.0.0.0", port=8000)
