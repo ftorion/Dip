@@ -255,3 +255,32 @@ button:hover {
     align-items: center;
     margin-bottom: 15px;
 }
+
+
+/* Стили для статусов и ролей */
+.status-item, .role-item {
+    background: rgba(255,255,255,0.05);
+    padding: 15px;
+    margin: 10px 0;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.3s;
+}
+
+.status-item:hover, .role-item:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.permissions-group {
+    margin: 15px 0;
+}
+
+.permission-option {
+    margin: 8px 0;
+    display: flex;
+    align-items: center;
+}
+
+.permission-option input[type="radio"] {
+    margin-right: 10px;
+}

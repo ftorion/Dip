@@ -16,7 +16,22 @@ function logOut(){
 }
 function Frame(name){
     if (window.pyBridge && typeof window.pyBridge.Frame === 'function'){
-        window.pyBridge.Frame(name)
+        if ( name === "Chat"){
+            const context = document.querySelector('.chat-title');
+            const id = context.getAttribute('content');
+            window.pyBridge.setChat(id);
+            window.pyBridge.Frame(name)
+            
+        }
+        else if ( name === "Project"){
+            const context = document.querySelector('.project-title');
+            const id = context.getAttribute('content');
+            window.pyBridge.setPtoject(id)
+            window.pyBridge.Frame(name)
+        }
+        else{
+            window.pyBridge.Frame(name)
+        }
     }
 }
 

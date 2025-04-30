@@ -5,28 +5,33 @@
 </head>
 <div class="chat-modern">
     <div class="chat-header">
-        <h2 class="chat-title">Чат с пользователем</h2>
+    {% for i in Chat %}
+        {% if i['chat_id'] == chats['chat_id'] %}
+            <h2 class="chat-title">{{ i['chat_name'] }}</h2>
+        {% endif %}
+    {% endfor %}
     </div>
     
     <div class="messages-container" id="chatMessages">
-
-        <div class="message incoming">
-            <div class="message-bubble pulse">Привет! Как дела? 👋</div>
-        </div>
-        
-        <div class="message outgoing">
-            <div class="message-bubble float">Всё отлично, спасибо! 😊</div>
-        </div>
+        {% for i in chats['message'] %}
+            {% if i['user_id'] != me["user_id"] %}
+                <div class="message incoming">
+                    <div class="message-bubble pulse">{{ i['message_text'] }}</div>
+                </div>
+            {% else %}
+                <div class="message outgoing">
+                    <div class="message-bubble float">{{ i['message_text'] }}</div>
+                </div>
+            {% endif %}
+        {% endfor %}
     </div>
-    
     <div class="input-wrapper">
         <div class="input-group">
             <input 
                 type="text" 
                 class="glass-input" 
                 placeholder="Напишите сообщение..."
-                id="messageInput"
-            >
+                id="messageInput">
             <button class="neon-btn" onclick="sendMessage()">
                 <i class="fas fa-paper-plane"></i>
                 <span class="hover-effect"></span>

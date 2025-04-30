@@ -66,7 +66,7 @@ class DeleteResponse(BaseModel):
 class AssignedTaskResponse(BaseModel):
     task_id: int
     task_name: str
-    description: str
+    description: Optional[str] = None
     status: str
     project_name: str
     created_at: datetime
@@ -102,3 +102,45 @@ class MessageResponse(BaseModel):
 class MessageCreate(BaseModel):
     message_text: str = Field(..., min_length=1, max_length=1000)
 
+class StatusResponse(BaseModel):
+    status_id: int
+    status_name: str
+    status_description : str
+
+    class Config:
+        orm_mode = True
+
+class RoleResponse(BaseModel):
+    id: int
+    name: str
+
+    class Config:
+        orm_mode = True
+
+
+class ParticipantResponse(BaseModel):
+    user_id: int
+    login: str
+    email: str
+    role: Optional[str]  # Может быть None, если роль не назначена
+
+    class Config:
+        orm_mode = True
+
+class TaskResponse(BaseModel):
+    task_id: int
+    task_name: str
+    description: str  # Теперь соответствует task_description из БД через маппинг
+    created_at: datetime
+    project_id: int
+    creator_id: int
+
+    class Config:
+        orm_mode = True
+
+class FullProjectResponse(BaseModel):
+    project: ProjectResponse
+    participants: list[ParticipantResponse]
+    tasks: list[TaskResponse]
+    roles: list[RoleResponse]
+    statuses: list[StatusResponse]

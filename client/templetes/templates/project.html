@@ -14,18 +14,41 @@
                 Участники проекта
                 <button class="btn-add-member" onclick="showAddMemberForm()">+ Добавить</button>
             </div>
-            <div id="membersList"></div>
+            <div id="membersList">
+            {% for i in project_info['participants'] %}
+            <div class="member" onclick="showDeleteMemberModal({{ i['user_id'] }})">
+                <img src="https://www.clipartmax.com/png/full/258-2582267_circled-user-male-skin-type-1-2-icon-male-user-icon.png" class="member-avatar">
+                <div>
+                    <div>{{ i['login'] }}</div>
+                    {% if i['role'] == None %}
+                        <small>Создатель</small>
+                    {% else %}
+                        <small>{{ i['role'] }}</small>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+            </div>
         </div>
 
         <!-- Список задач -->
         <div class="tasks-area">
             <div class="tasks-header">
                 <div class="button-group">
+                    <button class="btn-create-task" onclick="showCreateTaskForm()">Роли</button>
+                    <button class="btn-create-task" onclick="showCreateTaskForm()">Статусы</button>
                     <button class="btn-create-task" onclick="showCreateTaskForm()">Создать задачу</button>
                     <button class="btn-delete-task" onclick="deleteSelectedTask()">Удалить задачу</button>
                 </div>
             </div>
-            <div id="tasksList"></div>
+            <div id="tasksList">
+                {% for i in project_info['tasks'] %}
+                <div class="task" data-task-id="{{ i['task_id'] }}"  onclick="showTaskDetails({{ i['task_id'] }})">
+                    <div class="task-title">{{ i['task_name'] }}</div>
+                    <div class="task-status">123123S</div>
+                </div>
+                {% endfor %}
+            </div>
         </div>
 
         <!-- Детали задачи -->

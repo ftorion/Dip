@@ -1,55 +1,11 @@
-let members = [
-    { id: 1, name: "Иван Петров", role: "Team Lead" },
-    { id: 2, name: "Анна Сидорова", role: "Designer" },
-    { id: 3, name: "Сергей Иванов", role: "Developer" }
-];
-
 let tasks = [
-    { 
-        id: 1,
-        title: "Разработка главного интерфейса",
-        description: "Создать адаптивный интерфейс с использованием React",
-        status: "В работе",
-        assignee: "Сергей Иванов",
-        deadline: "2023-12-31"
-    },
-    {
-        id: 2,
-        title: "Дизайн логотипа",
-        description: "Подготовить 3 варианта логотипа в корпоративных цветах",
-        status: "На проверке",
-        assignee: "Анна Сидорова",
-        deadline: "2023-11-30"
-    }
 ];
-
+function set_task( task_list ){
+    tasks = task_list;
+};
 let selectedMemberId = null;
 let selectedTaskId = null;
 
-// Рендеринг участников
-function renderMembers() {
-    const membersList = document.getElementById('membersList');
-    membersList.innerHTML = members.map(member => `
-        <div class="member" onclick="showDeleteMemberModal(${member.id})">
-            <div class="member-avatar">${member.name.split(' ').map(n => n[0]).join('')}</div>
-            <div>
-                <div>${member.name}</div>
-                <small>${member.role}</small>
-            </div>
-        </div>
-    `).join('');
-}
-
-// Рендеринг задач
-function renderTasks() {
-    const tasksList = document.getElementById('tasksList');
-    tasksList.innerHTML = tasks.map(task => `
-        <div class="task" data-task-id="${task.id}" onclick="showTaskDetails(${task.id})">
-            <div class="task-title">${task.title}</div>
-            <div class="task-status">${task.status}</div>
-        </div>
-    `).join('');
-}
 
 // Показать детали задачи
 function showTaskDetails(taskId) {

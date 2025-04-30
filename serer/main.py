@@ -7,9 +7,9 @@ from fastapi import FastAPI, Depends, HTTPException, status, Query
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
-from model import SessionLocal, create_database, User, ChatProject, ChatParticipant, Project, Task, ProjectParticipant, Message, TaskStatus, Status
+from model import SessionLocal, create_database, User, ChatProject, ChatParticipant, Project, Task, ProjectParticipant, Message, TaskStatus, Status, RoleProject
 from schemas import *
 from sqlalchemy.orm import load_only
 
@@ -406,6 +406,151 @@ def get_assigned_tasks(
             status_code=500,
             detail=f"Ошибка при получении задач: {str(e)}"
         )
+@app.delete("/projects/{project_id}/remove_user/{user_id}")
+def remove_user_from_project(
+    project_id: int,
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    # Проверка существования проекта
+    project = db.query(Project).get(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Проверка прав (только создатель проекта может удалять)
+    if project.creater_id != current_user.user_id:
+        raise HTTPException(status_code=403, detail="Only project owner can remove users")
+    
+    # Поиск участника для удаления
+    participant = db.query(ProjectParticipant).filter(
+        ProjectParticipant.project_id == project_id,
+        ProjectParticipant.user_id == user_id
+    ).first()
+    
+    if not participant:
+        raise HTTPException(status_code=404, detail="User not found in project")
+    
+    db.delete(participant)
+    db.commit()
+    return {"message": "User removed from project"}
+
+# Эндпоинт для добавления участника в проект
+@app.post("/projects/{project_id}/add_user/{user_id}")
+def add_user_to_project(
+    project_id: int,
+    user_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    # Проверка существования проекта
+    project = db.query(Project).get(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    
+    # Проверка прав (только создатель проекта может добавлять)
+    if project.creater_id != current_user.user_id:
+        raise HTTPException(status_code=403, detail="Only project owner can add users")
+    
+    # Проверка существования пользователя
+    user = db.query(User).get(user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    
+    # Проверка, не является ли пользователь уже участником
+    existing = db.query(ProjectParticipant).filter(
+        ProjectParticipant.project_id == project_id,
+        ProjectParticipant.user_id == user_id
+    ).first()
+    
+    if existing:
+        raise HTTPException(status_code=400, detail="User already in project")
+    
+    # Добавление участника
+    new_participant = ProjectParticipant(
+        project_id=project_id,
+        user_id=user_id,
+        created_at=datetime.now(),
+        id_role=None  # Можно указать роль по умолчанию
+    )
+    
+    db.add(new_participant)
+    db.commit()
+    return {"message": "User added to project"}
+
+@app.get("/projects/{project_id}", response_model=FullProjectResponse)
+def get_project_details(
+    project_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    # Проверка участия пользователя
+    participant = db.query(ProjectParticipant).filter(
+        ProjectParticipant.project_id == project_id,
+        ProjectParticipant.user_id == current_user.user_id
+    ).first()
+    
+    if not participant:
+        raise HTTPException(status_code=403, detail="Access denied")
+
+    # Получение проекта
+    project = db.query(Project).filter(Project.project_id == project_id).first()
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+
+    # Получение участников с ролями
+    participants_query = db.query(
+        User.user_id,
+        User.login,
+        User.email,
+        RoleProject.role_name
+    ).join(ProjectParticipant, User.user_id == ProjectParticipant.user_id)\
+     .outerjoin(RoleProject, ProjectParticipant.id_role == RoleProject.id)\
+     .filter(ProjectParticipant.project_id == project_id)
+
+    participants_data = [{
+        "user_id": p.user_id,
+        "login": p.login,
+        "email": p.email,
+        "role": p.role_name
+    } for p in participants_query.all()]
+
+    # Получение задач
+    tasks = db.query(Task).filter(Task.project_id == project_id).all()
+    tasks_data = [{
+        "task_id": t.task_id,
+        "task_name": t.task_name,
+        "description": t.task_description,  # Используем правильное имя поля из БД
+        "created_at": t.created_at,
+        "project_id": t.project_id,
+        "creator_id": t.creator_id
+    } for t in tasks]
+
+    # Получение ролей проекта
+    roles = db.query(RoleProject).filter(RoleProject.progect_id == project_id).all()
+    roles_data = [{"id": r.id, "name": r.role_name} for r in roles]
+
+    # Получение статусов
+    statuses = db.query(Status)\
+                .join(Task, Status.status_id == Task.status_id)\
+                .filter(Task.project_id == project_id)\
+                .distinct()\
+                .all()
+    
+    statuses_data = [{"status_id": s.status_id, "status_name": s.status_name , "status_description" : s.status_description} for s in statuses]
+
+    return {
+        "project": {
+            "project_id": project.project_id,
+            "project_name": project.project_name,
+            "creater_id": project.creater_id,
+            "created_at": project.created_at
+        },
+        "participants": participants_data,
+        "tasks": tasks_data,
+        "roles": roles_data,
+        "statuses": statuses_data
+    }
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=8000)

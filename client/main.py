@@ -50,12 +50,24 @@ class JSBridge(QObject):
     def __init__(self):
         super().__init__()
         self.view = None
-
-
     @Slot()
     def closeWindow(self):
         if self.view:
             sys.exit(app.exec())
+
+    @Slot(str)
+    def setChat(self, ids):
+        client.set_current_chat(int(ids))
+    
+    @Slot(str)
+    def setPtoject(self, ids):
+        print(ids)
+        client.set_current_project(int(ids))
+
+
+    @Slot(str)
+    def Send_message(self, msg):
+        client.send_message(msg)
 
     @Slot(str)
     def Request(self, res):
@@ -85,6 +97,7 @@ class JSBridge(QObject):
             client.create_chat(res)
         elif str(typers) == "Project":
             client.create_project(res)
+            
     @Slot(str)
     def Frame(self, res):
         obj = str(res)
@@ -93,14 +106,11 @@ class JSBridge(QObject):
                 self.current_window.update_template(data={"filename" : "templates/home.html"})
             elif obj == "task":
                 self.current_window.update_template(data={"filename" : "templates/task_teble.html"})
-            elif obj == "settings":
-                self.current_window.update_template(data={"filename" : "templates/test_rule.html"})
-            elif obj == "create_progect":
-                self.current_window.update_template(data={"filename" : "templates/create_project.html"})
-            elif obj == "Project": 
-                self.current_window.update_template(data={"filename" : "templates/project.html"})
+            elif obj == "Project":
+                print(client.get_info_project())
+                self.current_window.update_template(data={"filename" : "templates/project.html", "project_info": client.get_info_project()})
             elif obj == "Chat":
-                self.current_window.update_template(data={"filename" : "templates/chat.html"})
+                self.current_window.update_template(data={"filename" : "templates/chat.html", "chats" : client.get_chat_messages(), })
 
     
 
@@ -190,6 +200,7 @@ class Menu(DraggableWebView):
             "Chat" : client.get_all_chats(),
             "project" : client.get_projects(),
             "task" : client.get_assigned_tasks(),
+            "me" : client.me()
         }
         html_content = env.get_template("index.html").render(**data, **data_up)
         self.page().setHtml(html_content)

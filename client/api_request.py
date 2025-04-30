@@ -10,7 +10,18 @@ class APIClient(QObject):
         super().__init__()
         self.base_url = "http://localhost:8000"
         self.token = None
-
+    
+    def me(self):
+        headers = self._get_auth_header()
+        try:
+            response = requests.get(
+                f"{self.base_url}/me",
+                headers=headers
+            )
+            if response.status_code == 200:
+                return response.json()
+        except Exception as e:
+            return 0
 
     def get_assigned_tasks(self):
         """Получение задач, назначенных текущему пользователю"""
@@ -120,16 +131,16 @@ class APIClient(QObject):
         except requests.exceptions.RequestException as e:
             self.error_occurred.emit(str(e))
 
-    def delete_chat(self, chat_id: int) -> None:
+    def delete_chat(self) -> None:
         """Удаление чата"""
         headers = self._get_auth_header()
         try:
             response = requests.delete(
-                f"{self.base_url}/del_chat/{chat_id}",
+                f"{self.base_url}/del_chat/{self.current_chat_id}",
                 headers=headers
             )
             if response.status_code == 200:
-                self.chat_deleted.emit(chat_id)
+                self.chat_deleted.emit(self.current_chat_id)
         except requests.exceptions.RequestException as e:
             self.error_occurred.emit(str(e))
     #endregion
@@ -203,16 +214,16 @@ class APIClient(QObject):
         except Exception as e:
             self.error_occurred.emit(str(e))
 
-    def get_chat_messages(self, chat_id: int):
+    def get_chat_messages(self):
         """Получение сообщений чата"""
         headers = self._get_auth_header()
         try:
             response = requests.get(
-                f"{self.base_url}/chats/{chat_id}/messages",
+                f"{self.base_url}/chats/{self.current_chat_id}/messages",
                 headers=headers
             )
             if response.status_code == 200:
-                self.chat_messages_loaded.emit(response.json())
+                return {"chat_id": self.current_chat_id, "message": response.json()}
             else:
                 self.error_occurred.emit(f"Ошибка получения сообщений: {response.text}")
         except Exception as e:
@@ -232,23 +243,22 @@ class APIClient(QObject):
                 headers=headers
             )
             if response.status_code == 200:
-                self.message_sent.emit(response.json())
                 self.get_chat_messages(self.current_chat_id)  # Обновляем сообщения
             else:
                 self.error_occurred.emit(f"Ошибка отправки: {response.text}")
         except Exception as e:
             self.error_occurred.emit(str(e))
 
-    def delete_chat(self, chat_id: int):
+    def delete_chat(self):
         """Удаление чата"""
         headers = self._get_auth_header()
         try:
             response = requests.delete(
-                f"{self.base_url}/del_chat/{chat_id}",
+                f"{self.base_url}/del_chat/{self.current_chat_id}",
                 headers=headers
             )
             if response.status_code == 200:
-                self.chat_deleted.emit(chat_id)
+                self.chat_deleted.emit(self.current_chat_id)
                 self.get_all_chats()  # Обновляем список чатов
             else:
                 self.error_occurred.emit(f"Ошибка удаления: {response.text}")
@@ -260,6 +270,9 @@ class APIClient(QObject):
         """Установка текущего активного чата"""
         self.current_chat_id = chat_id
     #endregion
+    def set_current_project(self, project_id : int):
+        """Установка текущего активного чата"""
+        self.current_project = project_id
 
     #region Utils
     def _get_auth_header(self) -> dict[str, str]:
@@ -292,7 +305,19 @@ class APIClient(QObject):
                 self.error_occurred.emit(f"Ошибка: {response.text}")
         except Exception as e:
             self.error_occurred.emit(str(e))
-
+    def get_info_project(self):
+        headers = self._get_auth_header()
+        try:
+            response = requests.get(
+                f"{self.base_url}/projects/{self.current_project}",
+                headers=headers
+            )
+            if response.status_code == 200:
+                return response.json()
+            else:
+                self.error_occurred.emit(f"Ошибка: {response.text}")
+        except Exception as e:
+            self.error_occurred.emit(str(e))
 
     #region WebSocket
     def connect_to_websocket(self):
