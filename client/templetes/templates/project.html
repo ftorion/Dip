@@ -4,54 +4,54 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="qrc:/src/css/project.css">
-    <script src="qrc:/src/js/project.js"></script>
+    <script src="qrc:/qtwebchannel/qwebchannel.js"></script>
 </head>
 <body>
     <div class="container">
-        <!-- Участники проекта -->
         <div class="members-area">
             <div class="section-title">
                 Участники проекта
                 <button class="btn-add-member" onclick="showAddMemberForm()">+ Добавить</button>
             </div>
             <div id="membersList">
-            {% for i in project_info['participants'] %}
-            <div class="member" onclick="showDeleteMemberModal({{ i['user_id'] }})">
-                <img src="https://www.clipartmax.com/png/full/258-2582267_circled-user-male-skin-type-1-2-icon-male-user-icon.png" class="member-avatar">
-                <div>
-                    <div>{{ i['login'] }}</div>
-                    {% if i['role'] == None %}
-                        <small>Создатель</small>
-                    {% else %}
-                        <small>{{ i['role'] }}</small>
-                    {% endif %}
+                {% for i in project_info['participants'] %}
+                <div class="member" onclick="showDeleteMemberModal({{ i['user_id'] }})">
+                    <img src="https://www.clipartmax.com/png/full/258-2582267_circled-user-male-skin-type-1-2-icon-male-user-icon.png" class="member-avatar">
+                    <div>
+                        <div>{{ i['login'] }}</div>
+                        {% if i['role'] == None %}
+                            <small>Создатель</small>
+                        {% else %}
+                            <small>{{ i['role'] }}</small>
+                        {% endif %}
+                    </div>
                 </div>
-            </div>
-            {% endfor %}
+                {% endfor %}
             </div>
         </div>
-
-        <!-- Список задач -->
         <div class="tasks-area">
             <div class="tasks-header">
                 <div class="button-group">
-                    <button class="btn-create-task" onclick="showCreateTaskForm()">Роли</button>
-                    <button class="btn-create-task" onclick="showCreateTaskForm()">Статусы</button>
+                    <button class="btn-create-task" onclick="showRolesModal()">Роли</button>
+                    <button class="btn-create-task" onclick="showStatusesModal()">Статусы</button>
                     <button class="btn-create-task" onclick="showCreateTaskForm()">Создать задачу</button>
                     <button class="btn-delete-task" onclick="deleteSelectedTask()">Удалить задачу</button>
                 </div>
             </div>
             <div id="tasksList">
-                {% for i in project_info['tasks'] %}
-                <div class="task" data-task-id="{{ i['task_id'] }}"  onclick="showTaskDetails({{ i['task_id'] }})">
-                    <div class="task-title">{{ i['task_name'] }}</div>
-                    <div class="task-status">123123S</div>
+                {% for task in project_info['tasks'] %}
+                {% set status = project_info['statuses']|selectattr('status_id', 'equalto', task.status_id)|first %}
+                <div class="task" data-task-id="{{ task['task_id'] }}" onclick="showTaskDetails({{ task['task_id'] }})">
+                    {% for status in  project_info['statuses'] %}
+                        {% if task["status_id"] == status["status_id"]%}
+                            <div class="task-title">{{ status['status_name'] }}</div>div>
+                        {% endif %}
+                    {% endfor %}
+                    
                 </div>
                 {% endfor %}
             </div>
         </div>
-
-        <!-- Детали задачи -->
         <div class="task-details-area">
             <div class="section-title">
                 Детали задачи
@@ -67,118 +67,509 @@
             </div>
         </div>
 
-        <!-- Модальное окно удаления участника -->
+        <!-- Модальные окна -->
         <div id="deleteMemberModal" class="modal">
             <div class="modal-content">
                 <h3>Удалить участника?</h3>
                 <p>Вы уверены, что хотите удалить этого участника из проекта?</p>
                 <div class="form-actions">
-                    <button onclick="confirmDeleteMember()">Удалить</button>
-                    <button onclick="closeModal()">Отмена</button>
+                    <button class="btn-primary" onclick="confirmDeleteMember()">Удалить</button>
+                    <button class="btn-secondary" onclick="closeModal()">Отмена</button>
                 </div>
             </div>
         </div>
 
-        <!-- Модальное окно добавления участника -->
         <div id="addMemberModal" class="modal">
             <div class="modal-content">
                 <h3>Добавить участника</h3>
                 <div class="form-group">
-                    <label for="memberName">Имя:</label>
-                    <input type="text" id="memberName" placeholder="Введите имя участника">
+                    <label for="memberId">ID пользователя:</label>
+                    <input type="text" id="memberId" class="styled-input" placeholder="Введите ID пользователя">
                 </div>
                 <div class="form-group">
-                    <label for="memberRole">Роль:</label>
-                    <input type="text" id="memberRole" placeholder="Введите роль участника">
-                </div>
-                <div class="form-group">
-                    <label for="memberRole">id:</label>
-                    <input type="text" id="memberRole" placeholder="Введите роль участника">
+                    <label for="memberRoleSelect">Роль:</label>
+                    <select id="memberRoleSelect" class="styled-input">
+                        {% for role in project_info['roles'] %}
+                        <option value="{{ role.id }}">{{ role.name }}</option>
+                        {% endfor %}
+                    </select>
                 </div>
                 <div class="form-actions">
-                    <button onclick="addNewMember()">Добавить</button>
-                    <button onclick="closeModal()">Отмена</button>
+                    <button class="btn-primary" onclick="addNewMember()">Добавить</button>
+                    <button class="btn-secondary" onclick="closeModal()">Отмена</button>
                 </div>
             </div>
         </div>
 
-        <!-- Модальное окно создания задачи -->
         <div id="createTaskModal" class="modal">
             <div class="modal-content">
                 <h3>Создать новую задачу</h3>
                 <div class="form-group">
                     <label for="taskTitle">Название:</label>
-                    <input type="text" id="taskTitle" placeholder="Введите название задачи">
+                    <input type="text" id="taskTitle" class="styled-input" placeholder="Введите название задачи">
                 </div>
                 <div class="form-group">
                     <label for="taskDescription">Описание:</label>
-                    <textarea id="taskDescription" placeholder="Введите описание задачи"></textarea>
+                    <textarea id="taskDescription" class="styled-textarea" placeholder="Введите описание задачи"></textarea>
+                </div>
+                <div class="file-input-container">
+                        <label class="file-input-label">Прикрепить файлы:</label>
+                        <input type="file" id="statusAttachments" multiple class="file-input">
                 </div>
                 <div class="form-group">
                     <label for="taskStatus">Статус:</label>
-                    <select id="taskStatus">
-                        <option value="Новая">Новая</option>
-                        <option value="В работе">В работе</option>
-                        <option value="На проверке">На проверке</option>
-                        <option value="Завершена">Завершена</option>
+                    <select id="taskStatus" class="styled-input">
+                        {% for status in project_info['statuses'] %}
+                        <option value="{{ status.status_id }}">{{ status.status_name }}</option>
+                        {% endfor %}
                     </select>
-                </div>
-                <div class="form-group">
-                    <label for="taskAssignee">Ответственный:</label>
-                    <select id="taskAssignee">
-                        <option value="Не назначен">Не назначен</option>
-                        ${members.map(m => `<option value="${m.name}">${m.name}</option>`).join('')}
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="taskDeadline">Срок выполнения:</label>
-                    <input type="date" id="taskDeadline">
                 </div>
                 <div class="form-actions">
-                    <button onclick="createNewTask()">Создать</button>
-                    <button onclick="closeModal()">Отмена</button>
+                    <button class="btn-primary" onclick="createNewTask()">Создать</button>
+                    <button class="btn-secondary" onclick="closeModal()">Отмена</button>
                 </div>
             </div>
         </div>
 
-        <!-- Модальное окно редактирования задачи -->
         <div id="editTaskModal" class="modal">
             <div class="modal-content">
                 <h3>Редактировать задачу</h3>
                 <div class="form-group">
                     <label for="editTaskTitle">Название:</label>
-                    <input type="text" id="editTaskTitle">
+                    <input type="text" id="editTaskTitle" class="styled-input">
                 </div>
                 <div class="form-group">
                     <label for="editTaskDescription">Описание:</label>
-                    <textarea id="editTaskDescription"></textarea>
+                    <textarea id="editTaskDescription" class="styled-textarea"></textarea>
                 </div>
                 <div class="form-group">
                     <label for="editTaskStatus">Статус:</label>
-                    <select id="editTaskStatus">
-                        <option value="Новая">Новая</option>
-                        <option value="В работе">В работе</option>
-                        <option value="На проверке">На проверке</option>
-                        <option value="Завершена">Завершена</option>
+                    <select id="editTaskStatus" class="styled-input">
+                        {% for status in project_info['statuses'] %}
+                        <option value="{{ status.status_id }}">{{ status.status_name }}</option>
+                        {% endfor %}
                     </select>
-                </div>
-                <div class="form-group">
-                    <label for="editTaskAssignee">Ответственный:</label>
-                    <select id="editTaskAssignee">
-                        <option value="Не назначен">Не назначен</option>
-                        ${members.map(m => `<option value="${m.name}">${m.name}</option>`).join('')}
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="editTaskDeadline">Срок выполнения:</label>
-                    <input type="date" id="editTaskDeadline">
                 </div>
                 <div class="form-actions">
-                    <button onclick="saveTaskChanges()">Сохранить</button>
-                    <button onclick="closeModal()">Отмена</button>
+                    <button class="btn-primary" onclick="saveTaskChanges()">Сохранить</button>
+                    <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="rolesModal" class="modal">
+            <div class="modal-content">
+                <h3>Управление ролями</h3>
+                <div class="roles-list">
+                    {% for role in project_info['roles'] %}
+                    <div class="role-item">
+                        <div class="role-header">
+                            <span>{{ role.name }}</span>
+                            <button class="btn-delete" onclick="deleteRole({{ role.id }})">×</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="create-role-form">
+                    <h4>Создать новую роль</h4>
+                    <div class="form-group">
+                        <label for="newRoleName">Название роли:</label>
+                        <input type="text" id="newRoleName" class="styled-input">
+                    </div>
+                    
+                    <div class="permissions-grid">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="createTasks" class="styled-checkbox">
+                            <span>Создавать задачи</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="editTasks" class="styled-checkbox">
+                            <span>Редактировать задачи</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="deleteTasks" class="styled-checkbox">
+                            <span>Удалять задачи</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="manageUsers" class="styled-checkbox">
+                            <span>Управлять участниками</span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <button class="btn-primary" onclick="createNewRole()">Создать</button>
+                        <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="statusesModal" class="modal">
+            <div class="modal-content">
+                <h3>Управление статусами</h3>
+                <div class="statuses-list">
+                    {% for status in project_info['statuses'] %}
+                    <div class="status-item">
+                        <div class="status-header">
+                            <span>{{ status.status_name }}</span>
+                            <button class="btn-delete" onclick="deleteStatus({{ status.status_id }})">×</button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <div class="create-status-form">
+                    <h4>Создать новый статус</h4>
+                    <div class="form-group">
+                        <label for="newStatusName">Название:</label>
+                        <input type="text" id="newStatusName" class="styled-input">
+                    </div>
+                    <div class="form-group">
+                        <label for="newStatusDescription">Описание:</label>
+                        <textarea id="newStatusDescription" class="styled-textarea"></textarea>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn-primary" onclick="createNewStatus()">Создать</button>
+                        <button class="btn-secondary" onclick="closeModal()">Отмена</button>
+                    </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <script>
+    let tasks = {{ project_info['tasks']|tojson }};
+    let roles = {{ project_info['roles']|tojson }};
+    let statuses = {{ project_info['statuses']|tojson }};
+    let participants = {{ project_info['participants']|tojson }};
+    let selectedMemberId = null;
+    let selectedTaskId = null;
+    let currentProjectId = {{ project_info['project']['project_id'] }};
+
+
+    function showRolesModal() {
+        document.getElementById('rolesModal').style.display = 'flex';
+    }
+
+    function showStatusesModal() {
+        document.getElementById('statusesModal').style.display = 'flex';
+    }
+
+    function showCreateTaskForm() {
+        document.getElementById('createTaskModal').style.display = 'flex';
+    }
+
+    function showAddMemberForm() {
+        document.getElementById('addMemberModal').style.display = 'flex';
+    }
+
+    function showDeleteMemberModal(memberId) {
+        selectedMemberId = memberId;
+        document.getElementById('deleteMemberModal').style.display = 'flex';
+    }
+
+    function closeModal() {
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.style.display = 'none';
+        });
+    }
+
+    // Управление участниками
+    function confirmDeleteMember(userId) {
+        const idx = participants.filter(p => p.user_id !== selectedMemberId);
+        const participantsarr = participants[idx];
+        const user_id = participantsarr.user_id
+        if (window.pyBridge && typeof window.pyBridge.del_user === 'function'){
+            window.pyBridge.del_user(user_id)
+        }
+        renderMembers();
+        closeModal();
+    }
+
+    function addNewMember() {
+        const userId = parseInt(document.getElementById('memberId').value.trim());
+        const roleId = parseInt(document.getElementById('memberRoleSelect').value);
+        
+        if (!userId || isNaN(userId)) {
+            alert('Введите корректный ID пользователя');
+            return;
+        }
+        if (window.pyBridge && typeof window.pyBridge.up_user === 'function'){
+            window.pyBridge.up_user(userId, roleId)
+        }
+
+        const role = roles.find(r => r.id === roleId);
+        
+        const newParticipant = {
+            user_id: userId,
+            project_id: currentProjectId,
+            role: role.name,
+            joined_at: new Date().toISOString()
+        };
+        
+        renderMembers();
+        closeModal();
+    }
+
+    // Управление задачами
+    function showTaskDetails(taskId) {
+        selectedTaskId = taskId;
+        document.querySelectorAll('.task').forEach(task => task.classList.remove('selected'));
+        const taskElement = document.querySelector(`.task[data-task-id="${taskId}"]`);
+        if (taskElement) taskElement.classList.add('selected');
+        
+        const task = tasks.find(t => t.task_id === taskId);
+        const status = statuses.find(s => s.status_id === task.status_id);
+        
+        const taskDetails = document.getElementById('taskDetails');
+        if (!taskDetails) return;
+        
+        taskDetails.innerHTML = `
+            <div class="task-detail">
+                <div class="detail-title">${task.task_name}</div>
+                <div class="detail-content">${task.description}</div>
+            </div>
+            <div class="task-detail">
+                <div class="detail-title">Статус</div>
+                <div class="detail-content">${status?.status_name || 'Без статуса'}</div>
+            </div>
+            <div class="task-detail">
+                <div class="detail-title">Дата создания</div>
+                <div class="detail-content">${task.created_at}</div>
+            </div>
+            
+        `;
+    }
+    function createNewTask() {
+        const title = document.getElementById('taskTitle').value.trim();
+        const description = document.getElementById('taskDescription').value.trim();
+        const statusId = parseInt(document.getElementById('taskStatus').value);
+        if (window.pyBridge && typeof window.pyBridge.create_task === 'function'){
+            window.pyBridge.create_task({
+                'task_name' : title,
+                'description': description,
+                'status_id' : statusId
+            })
+        }
+        else{}
+        if (!title) {
+            alert('Введите название задачи');
+            return;
+        };
+        const newTask = {
+            task_id: Date.now(),
+            task_name: title, 
+            description: description,
+            status_id: statusId,
+            project_id: currentProjectId,
+            creator_id: {{ project_info['project']['creater_id'] }},
+            created_at: new Date().toISOString()
+        };
+        tasks.push(newTask);
+        renderTasks();
+        showTaskDetails(newTask.task_id);
+        closeModal();
+    }
+
+    function showEditTaskForm() {
+        if (!selectedTaskId) {
+            alert('Выберите задачу для редактирования');
+            return;
+        }
+        
+        const task = tasks.find(t => t.task_id === selectedTaskId);
+        if (!task) return;
+        
+        const modal = document.getElementById('editTaskModal');
+        if (!modal) return;
+        
+        modal.style.display = 'flex';
+        document.getElementById('editTaskTitle').value = task.task_name;
+        document.getElementById('editTaskDescription').value = task.description;
+        document.getElementById('editTaskStatus').value = task.status_id;
+    }
+
+    function saveTaskChanges() {
+        if (!selectedTaskId) return;
+        
+        const title = document.getElementById('editTaskTitle').value.trim();
+        const description = document.getElementById('editTaskDescription').value.trim();
+        const statusId = parseInt(document.getElementById('editTaskStatus').value);
+        
+        if (!title) {
+            alert('Введите название задачи');
+            return;
+        }
+        
+        const task = tasks.find(t => t.task_id === selectedTaskId);
+        if (!task) return;
+        
+        task.task_name = title;
+        task.description = description;
+        task.status_id = statusId;
+        
+        renderTasks();
+        showTaskDetails(selectedTaskId);
+        closeModal();
+    }
+
+    function deleteSelectedTask() {
+     const taskIndex = tasks.findIndex(t => t.task_id === selectedTaskId);
+     const taskToDelete = tasks[taskIndex];
+     const realTaskId = taskToDelete.task_id;
+     if (window.pyBridge && typeof window.pyBridge.del_task === 'function'){
+            window.pyBridge.del_task(realTaskId)
+        }
+    tasks.splice(taskIndex, 1);
+    renderTasks();
+    resetTaskDetails();
+
+    }
+
+    // Управление ролями
+    function createNewRole() {
+        const roleName = document.getElementById('newRoleName').value.trim();
+        const permissions = {};
+        
+        if (document.getElementById('createTasks').checked) permissions.create_tasks = true;
+        if (document.getElementById('editTasks').checked) permissions.edit_tasks = true;
+        if (document.getElementById('deleteTasks').checked) permissions.delete_tasks = true;
+        if (document.getElementById('manageUsers').checked) permissions.manage_users = true;
+        
+        if (!roleName) {
+            alert('Введите название роли');
+            return;
+        }
+        
+        const newRole = {
+            id: Date.now(),
+            name: roleName,
+            role_rights: permissions
+        };
+        
+        roles.push(newRole);
+        renderRoles();
+        closeModal();
+    }
+
+    function deleteRole(roleId) {
+        roles = roles.filter(r => r.id !== roleId);
+        renderRoles();
+    }
+
+    // Управление статусами
+    function createNewStatus() {
+        const statusName = document.getElementById('newStatusName').value.trim();
+        const description = document.getElementById('newStatusDescription').value.trim();
+        const fileInput = document.getElementById('statusAttachments');
+        const files = Array.from(fileInput.files);
+
+        if (!statusName) {
+            alert('Введите название статуса');
+            return;
+        }
+
+        const newStatus = {
+            status_id: Date.now(),
+            status_name: statusName,
+            status_description: description,
+            attachments: files.map(file => ({
+                name: file.name,
+                url: URL.createObjectURL(file)
+            })),
+            project_id: currentProjectId
+        };
+
+        statuses.push(newStatus);
+        renderStatuses();
+        closeModal();
+    }
+
+    function deleteStatus(statusId) {
+        statuses = statuses.filter(s => s.status_id !== statusId);
+        renderStatuses();
+    }
+
+    // Функции рендеринга
+    function renderMembers() {
+        const membersList = document.getElementById('membersList');
+        if (!membersList) return;
+        
+        membersList.innerHTML = participants.map(p => `
+            <div class="member" onclick="showDeleteMemberModal(${p.user_id})">
+                <img src="https://www.clipartmax.com/png/full/258-2582267_circled-user-male-skin-type-1-2-icon-male-user-icon.png" class="member-avatar">
+                <div>
+                    <div>${p.login}</div>
+                    <small>${p.role || 'Создатель'}</small>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderTasks() {
+        const tasksList = document.getElementById('tasksList');
+        if (!tasksList) return;
+        
+        tasksList.innerHTML = tasks.map(task => {
+            const status = statuses.find(s => s.status_id === task.status_id);
+            return `
+                <div class="task" data-task-id="${task.task_id}" onclick="showTaskDetails(${task.task_id})">
+                    <div class="task-title">${task.task_name}</div>
+                    <div class="task-status">${status?.status_name || 'Без статуса'}</div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    function renderRoles() {
+        const rolesList = document.getElementById('rolesList');
+        if (!rolesList) return;
+        
+        rolesList.innerHTML = roles.map(role => `
+            <div class="role-item">
+                <div class="role-header">
+                    <span>${role.name}</span>
+                    <button class="btn-delete" onclick="deleteRole(${role.id})">×</button>
+                </div>
+                <div class="role-permissions">
+                    ${Object.entries(role.role_rights || {}).map(([right, value]) => `
+                        <span class="permission-tag">${right}: ${value ? '✓' : '✗'}</span>
+                    `).join('')}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function renderStatuses() {
+        const statusesList = document.getElementById('statusesList');
+        if (!statusesList) return;
+        
+        statusesList.innerHTML = statuses.map(status => `
+            <div class="status-item">
+                <div class="status-header">
+                    <span>${status.status_name}</span>
+                    <button class="btn-delete" onclick="deleteStatus(${status.status_id})">×</button>
+                </div>
+                <div class="status-description">${status.status_description}</div>
+                ${status.attachments && status.attachments.length > 0 ? `
+                <div class="status-attachments">
+                    <span>Вложения:</span>
+                    ${status.attachments.map(file => `
+                        <a href="${file.url}" class="attachment-link">${file.name}</a>
+                    `).join('')}
+                </div>` : ''}
+            </div>
+        `).join('');
+    }
+
+    // Инициализация
+    document.addEventListener('DOMContentLoaded', () => {
+        renderMembers();
+        renderTasks();
+        renderRoles();
+        renderStatuses();
+    });
+    </script>
 </body>
 </html>

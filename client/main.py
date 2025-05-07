@@ -50,6 +50,35 @@ class JSBridge(QObject):
     def __init__(self):
         super().__init__()
         self.view = None
+
+    @Slot(dict)
+    def create_task(self, res):
+        client.create_task(res)
+
+    @Slot(int)
+    def del_task(self, res):
+        client.delete_task(res)
+
+    @Slot(str, str)
+    def update_task(self, ids, res):
+        client.update_task(ids, res)
+    
+    @Slot()
+    def create_status(self):
+        pass
+
+    @Slot()
+    def create_role(self):
+        pass
+    @Slot(int, int)
+    def up_user(self, user_ids, role):
+        client.up_user(user_ids, role)
+    
+    @Slot(str)
+    def del_user(self, user_ids):
+        print(user_ids)
+        # client.del_user(user_ids)
+
     @Slot()
     def closeWindow(self):
         if self.view:
@@ -57,6 +86,7 @@ class JSBridge(QObject):
 
     @Slot(str)
     def setChat(self, ids):
+        print(ids)
         client.set_current_chat(int(ids))
     
     @Slot(str)

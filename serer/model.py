@@ -93,6 +93,7 @@ class Status(Base):
     status_id = Column(Integer, primary_key=True, autoincrement=True)
     status_name = Column(String(255), nullable=False)
     status_description = Column(Text)
+    progect_id = Column(Integer, ForeignKey('project.project_id'), nullable=False)
 
 class TaskStatus(Base):
     __tablename__ = 'Task_status'

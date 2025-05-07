@@ -22,6 +22,35 @@ class APIClient(QObject):
                 return response.json()
         except Exception as e:
             return 0
+    def up_user(self, user_id, role):
+        """Получение задач, назначенных текущему пользователю"""
+        headers = self._get_auth_header()
+        try:
+            response = requests.post(
+                f"{self.base_url}/projects/{self.current_project}/add_user/{user_id}/{role}",
+                headers=headers
+            )
+            if response.status_code == 200:
+                return response.json()
+            else:
+                return response.json()
+        except Exception as e:
+            return 0
+        
+    def del_user(self, user_id):
+        """Получение задач, назначенных текущему пользователю"""
+        headers = self._get_auth_header()
+        try:
+            response = requests.get(
+                f"{self.base_url}/projects/{self.current_project}/remove_user/{user_id}",
+                headers=headers
+            )
+            if response.status_code == 200:
+                return response.json()
+            else:
+                return response.json()
+        except Exception as e:
+            return 0
 
     def get_assigned_tasks(self):
         """Получение задач, назначенных текущему пользователю"""
@@ -150,6 +179,7 @@ class APIClient(QObject):
         """Создание новой задачи"""
         headers = self._get_auth_header()
         try:
+            task_data.update({'project_id': self.current_project})
             response = requests.post(
                 f"{self.base_url}/create_task",
                 json=task_data,
@@ -183,9 +213,9 @@ class APIClient(QObject):
                 headers=headers
             )
             if response.status_code == 200:
-                self.task_deleted.emit(task_id)
+                return 
         except requests.exceptions.RequestException as e:
-            self.error_occurred.emit(str(e))
+            return
 
     def get_task(self, task_id: int) -> None:
         """Получение информации о задаче"""

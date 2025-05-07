@@ -37,9 +37,10 @@ class ProjectResponse(BaseModel):
         orm_mode = True
 
 class TaskCreate(BaseModel):
-    task_name: str = Field(..., min_length=3)
-    description: str = Field(..., min_length=10)
-    project_id: int = Field(..., gt=0)
+    description: str
+    status_id: int
+    task_name: str
+    project_id: int
 
 class TaskUpdate(BaseModel):
     task_name: Optional[str] = None
@@ -113,6 +114,7 @@ class StatusResponse(BaseModel):
 class RoleResponse(BaseModel):
     id: int
     name: str
+    role_rights : dict
 
     class Config:
         orm_mode = True
@@ -134,6 +136,7 @@ class TaskResponse(BaseModel):
     created_at: datetime
     project_id: int
     creator_id: int
+    status_id: int
 
     class Config:
         orm_mode = True

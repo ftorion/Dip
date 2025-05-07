@@ -14,18 +14,14 @@ function logOut(){
         window.pyBridge.quit_acaunt();
     }
 }
-function Frame(name){
+function Frame(name, id = null ){
     if (window.pyBridge && typeof window.pyBridge.Frame === 'function'){
         if ( name === "Chat"){
-            const context = document.querySelector('.chat-title');
-            const id = context.getAttribute('content');
             window.pyBridge.setChat(id);
             window.pyBridge.Frame(name)
             
         }
         else if ( name === "Project"){
-            const context = document.querySelector('.project-title');
-            const id = context.getAttribute('content');
             window.pyBridge.setPtoject(id)
             window.pyBridge.Frame(name)
         }
@@ -34,7 +30,6 @@ function Frame(name){
         }
     }
 }
-
 function Create(typers){
     if (window.pyBridge && typeof window.pyBridge.Creare === 'function'){
         if (typers === "Chat"){

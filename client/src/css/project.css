@@ -284,3 +284,340 @@ button:hover {
 .permission-option input[type="radio"] {
     margin-right: 10px;
 }
+
+/* Вложения */
+.status-attachments {
+    margin-top: 10px;
+    padding: 10px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 4px;
+}
+
+.attachment-link {
+    display: block;
+    color: #6a82fb;
+    text-decoration: none;
+    margin: 5px 0;
+}
+
+.file-input {
+    width: 100%;
+    padding: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    color: white;
+}
+
+/* Унифицированные стили */
+.styled-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #444;
+    border-radius: 4px;
+    background: #333;
+    color: white;
+    margin: 8px 0;
+}
+
+.styled-textarea {
+    @extend .styled-input;
+    min-height: 80px;
+    resize: vertical;
+}
+
+.btn-primary {
+    background: var(--purple);
+    color: white;
+}
+
+.btn-secondary {
+    background: #444;
+    color: white;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: start;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 10px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+
+.styled-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--purple);
+}
+
+.status-attachments {
+    margin-top: 10px;
+    padding: 10px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 4px;
+}
+
+.attachment-link {
+    display: block;
+    color: #6a82fb;
+    text-decoration: none;
+    margin: 5px 0;
+}
+
+.file-input {
+    width: 100%;
+    padding: 8px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 4px;
+    color: white;
+}
+
+.styled-input {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #444;
+    border-radius: 4px;
+    background: #333;
+    color: white;
+    margin: 8px 0;
+}
+
+.styled-textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.btn-primary {
+    background: var(--purple);
+    color: white;
+}
+
+.btn-secondary {
+    background: #444;
+    color: white;
+}
+
+.role-permissions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.permission-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.role-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.role-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+}
+
+.role-description {
+    color: #aaa;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.permissions-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.permission-badge {
+    background: rgba(138,43,226,0.15);
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 15px 0;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 6px;
+    transition: background 0.2s;
+}
+
+.checkbox-item:hover {
+    background: rgba(255,255,255,0.05);
+}
+
+.checkbox-item input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--purple);
+    margin: 0;
+}
+
+/* ▲▲▲ Стили для ролей ▲▲▲ */
+
+/* ▼▼▼ Стили для статусов ▼▼▼ */
+.status-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 12px;
+    border-left: 4px solid #6a82fb;
+}
+
+.status-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #fff;
+    margin-bottom: 6px;
+}
+
+.status-description {
+    color: #aaa;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.attachments-list {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+.attachment-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #6a82fb;
+    font-size: 14px;
+    padding: 6px 0;
+}
+
+.permissions-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.file-input-container {
+    margin: 10px 0;
+}
+
+.file-input-label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.role-item, .status-item {
+    background: rgba(255,255,255,0.05);
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+}
+
+.role-header, .status-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.btn-delete {
+    background: none;
+    border: none;
+    color: #ff6b6b;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.permission-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    background: rgba(138,43,226,0.2);
+    border-radius: 4px;
+    margin-right: 5px;
+    font-size: 12px;
+}
+/* Добавленные стили */
+.permissions-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 4px;
+}
+
+.styled-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: #8a2be2;
+}
+
+.file-input-container {
+    margin: 10px 0;
+}
+
+.file-input-label {
+    display: block;
+    margin-bottom: 5px;
+}
+
+.role-item, .status-item {
+    background: rgba(255,255,255,0.05);
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+}
+
+.role-header, .status-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.btn-delete {
+    background: none;
+    border: none;
+    color: #ff6b6b;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.permission-tag {
+    display: inline-block;
+    padding: 3px 8px;
+    background: rgba(138,43,226,0.2);
+    border-radius: 4px;
+    margin-right: 5px;
+    font-size: 12px;
+}

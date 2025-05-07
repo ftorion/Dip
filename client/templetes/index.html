@@ -71,7 +71,7 @@
         <div class="projects-container">
     <!-- Карточка -->
     {% for  i in project %}
-    <div class="project-card glow-hover" onclick="Frame('Project')">
+    <div class="project-card glow-hover" onclick="Frame('Project', {{ i['project_id'] }})">
         <div class="card-gradient"></div>
         <div class="card-content">
             <div class="project-icon">
@@ -96,7 +96,7 @@
         <div class="chats-container">
     <!-- Карточка чата -->
     {% for i in Chat %}
-    <div class="chat-card glow-hover" onclick="Frame('Chat')">
+    <div class="chat-card glow-hover" onclick="Frame('Chat', {{ i['chat_id'] }})">
         <div class="card-gradient"></div>
         <div class="card-content">
             <div class="project-icon">

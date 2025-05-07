@@ -1,144 +1,86 @@
-let tasks = [
-];
-function set_task( task_list ){
-    tasks = task_list;
-};
-let selectedMemberId = null;
-let selectedTaskId = null;
-
-
-// Показать детали задачи
+// Отображение деталей задачи
 function showTaskDetails(taskId) {
     selectedTaskId = taskId;
     document.querySelectorAll('.task').forEach(task => task.classList.remove('selected'));
     document.querySelector(`.task[data-task-id="${taskId}"]`).classList.add('selected');
     
-    const task = tasks.find(t => t.id === taskId);
-    const taskDetails = document.getElementById('taskDetails');
+    const task = tasks.find(t => t.task_id === taskId);
+    const status = statuses.find(s => s.status_id === task.status_id);
     
+    const taskDetails = document.getElementById('taskDetails');
     taskDetails.innerHTML = `
         <div class="task-detail">
-            <div class="detail-title">${task.title}</div>
+            <div class="detail-title">${task.task_name}</div>
             <div class="detail-content">${task.description}</div>
         </div>
         <div class="task-detail">
             <div class="detail-title">Статус</div>
-            <div class="detail-content">${task.status}</div>
+            <div class="detail-content">${status?.status_name || 'Без статуса'}</div>
         </div>
         <div class="task-detail">
-            <div class="detail-title">Ответственный</div>
-            <div class="detail-content">${task.assignee}</div>
-        </div>
-        <div class="task-detail">
-            <div class="detail-title">Срок</div>
-            <div class="detail-content">${task.deadline}</div>
+            <div class="detail-title">Дата создания</div>
+            <div class="detail-content">${task.created_at}</div>
         </div>
     `;
 }
 
-// Модальные окна
-function showDeleteMemberModal(memberId) {
-    selectedMemberId = memberId;
-    document.getElementById('deleteMemberModal').style.display = 'flex';
+// Управление модальными окнами
+function showRolesModal() {
+    document.getElementById('rolesModal').style.display = 'flex';
+}
+
+function showStatusesModal() {
+    document.getElementById('statusesModal').style.display = 'flex';
 }
 
 function showAddMemberForm() {
     document.getElementById('addMemberModal').style.display = 'flex';
-    document.getElementById('memberName').value = '';
-    document.getElementById('memberRole').value = '';
 }
 
 function showCreateTaskForm() {
     document.getElementById('createTaskModal').style.display = 'flex';
-    document.getElementById('taskTitle').value = '';
-    document.getElementById('taskDescription').value = '';
-    document.getElementById('taskStatus').value = 'Новая';
-    document.getElementById('taskAssignee').value = 'Не назначен';
-    document.getElementById('taskDeadline').value = new Date().toISOString().split('T')[0];
-    
-    // Обновляем список ответственных
-    const assigneeSelect = document.getElementById('taskAssignee');
-    assigneeSelect.innerHTML = '<option value="Не назначен">Не назначен</option>' + 
-        members.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
-}
-
-function showEditTaskForm() {
-    if (!selectedTaskId) {
-        alert('Выберите задачу для редактирования');
-        return;
-    }
-    
-    const task = tasks.find(t => t.id === selectedTaskId);
-    document.getElementById('editTaskModal').style.display = 'flex';
-    document.getElementById('editTaskTitle').value = task.title;
-    document.getElementById('editTaskDescription').value = task.description;
-    document.getElementById('editTaskStatus').value = task.status;
-    document.getElementById('editTaskAssignee').value = task.assignee;
-    document.getElementById('editTaskDeadline').value = task.deadline;
-    
-    // Обновляем список ответственных
-    const assigneeSelect = document.getElementById('editTaskAssignee');
-    assigneeSelect.innerHTML = '<option value="Не назначен">Не назначен</option>' + 
-        members.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
 }
 
 function closeModal() {
-    document.querySelectorAll('.modal').forEach(modal => {
-        modal.style.display = 'none';
-    });
+    document.querySelectorAll('.modal').forEach(modal => modal.style.display = 'none');
 }
 
+// Управление участниками
 function confirmDeleteMember() {
-    members = members.filter(m => m.id !== selectedMemberId);
+    participants = participants.filter(p => p.user_id !== selectedMemberId);
     renderMembers();
     closeModal();
 }
 
 function addNewMember() {
-    const name = document.getElementById('memberName').value.trim();
-    const role = document.getElementById('memberRole').value.trim();
+    const userId = parseInt(document.getElementById('memberId').value.trim());
+    const roleId = parseInt(document.getElementById('memberRoleSelect').value);
     
-    if (!name || !role) {
-        alert('Пожалуйста, заполните все поля');
+    if (!userId || isNaN(userId)) {
+        alert('Введите корректный ID пользователя');
         return;
     }
     
-    const newMember = {
-        id: Date.now(),
-        name: name,
-        role: role
+    const newParticipant = {
+        user_id: userId,
+        project_id: currentProjectId,
+        role_id: roleId,
+        joined_at: new Date().toISOString()
     };
     
-    members.push(newMember);
+    participants.push(newParticipant);
     renderMembers();
     closeModal();
 }
 
-function createNewTask() {
-    const title = document.getElementById('taskTitle').value.trim();
-    const description = document.getElementById('taskDescription').value.trim();
-    const status = document.getElementById('taskStatus').value;
-    const assignee = document.getElementById('taskAssignee').value;
-    const deadline = document.getElementById('taskDeadline').value;
+function showEditTaskForm() {
+    if (!selectedTaskId) return;
     
-    if (!title) {
-        alert('Пожалуйста, введите название задачи');
-        return;
-    }
-    
-    const newTask = {
-        id: Date.now(),
-        title: title,
-        description: description,
-        status: status,
-        assignee: assignee,
-        deadline: deadline
-    };
-    
-    tasks.push(newTask);
-    renderTasks();
-    showTaskDetails(newTask.id);
-    closeModal();
+    const task = tasks.find(t => t.task_id === selectedTaskId);
+    document.getElementById('editTaskModal').style.display = 'flex';
+    document.getElementById('editTaskTitle').value = task.task_name;
+    document.getElementById('editTaskDescription').value = task.description;
+    document.getElementById('editTaskStatus').value = task.status_id;
 }
 
 function saveTaskChanges() {
@@ -146,21 +88,17 @@ function saveTaskChanges() {
     
     const title = document.getElementById('editTaskTitle').value.trim();
     const description = document.getElementById('editTaskDescription').value.trim();
-    const status = document.getElementById('editTaskStatus').value;
-    const assignee = document.getElementById('editTaskAssignee').value;
-    const deadline = document.getElementById('editTaskDeadline').value;
+    const statusId = parseInt(document.getElementById('editTaskStatus').value);
     
     if (!title) {
-        alert('Пожалуйста, введите название задачи');
+        alert('Введите название задачи');
         return;
     }
     
-    const task = tasks.find(t => t.id === selectedTaskId);
-    task.title = title;
+    const task = tasks.find(t => t.task_id === selectedTaskId);
+    task.task_name = title;
     task.description = description;
-    task.status = status;
-    task.assignee = assignee;
-    task.deadline = deadline;
+    task.status_id = statusId;
     
     renderTasks();
     showTaskDetails(selectedTaskId);
@@ -173,8 +111,8 @@ function deleteSelectedTask() {
         return;
     }
     
-    if (confirm('Вы уверены, что хотите удалить эту задачу?')) {
-        tasks = tasks.filter(t => t.id !== selectedTaskId);
+    if (confirm('Удалить выбранную задачу?')) {
+        tasks = tasks.filter(t => t.task_id !== selectedTaskId);
         selectedTaskId = null;
         document.getElementById('taskDetails').innerHTML = `
             <div class="task-detail">
@@ -188,8 +126,124 @@ function deleteSelectedTask() {
     }
 }
 
+// Управление ролями
+function createNewRole() {
+    const roleName = document.getElementById('newRoleName').value.trim();
+    const permissions = [];
+    
+    if (document.getElementById('createTasks').checked) permissions.push('create_tasks');
+    if (document.getElementById('editTasks').checked) permissions.push('edit_tasks');
+    if (document.getElementById('deleteTasks').checked) permissions.push('delete_tasks');
+    if (document.getElementById('manageUsers').checked) permissions.push('manage_users');
+    
+    if (!roleName) {
+        alert('Введите название роли');
+        return;
+    }
+    
+    const newRole = {
+        role_id: Date.now(),
+        role_name: roleName,
+        permissions: permissions,
+        project_id: currentProjectId
+    };
+    
+    roles.push(newRole);
+    renderRoles();
+    closeModal();
+}
+
+function deleteRole(roleId) {
+    roles = roles.filter(r => r.role_id !== roleId);
+    renderRoles();
+}
+
+// Управление статусами
+function createNewStatus() {
+    const statusName = document.getElementById('newStatusName').value.trim();
+    const description = document.getElementById('newStatusDescription').value.trim();
+    
+    if (!statusName) {
+        alert('Введите название статуса');
+        return;
+    }
+    
+    const newStatus = {
+        status_id: Date.now(),
+        status_name: statusName,
+        status_description: description,
+        project_id: currentProjectId
+    };
+    
+    statuses.push(newStatus);
+    renderStatuses();
+    closeModal();
+}
+
+function deleteStatus(statusId) {
+    statuses = statuses.filter(s => s.status_id !== statusId);
+    renderStatuses();
+}
+
+// Вспомогательные функции рендеринга
+function renderMembers() {
+    const membersList = document.getElementById('membersList');
+    membersList.innerHTML = participants.map(p => `
+        <div class="member" onclick="showDeleteMemberModal(${p.user_id})">
+            <img src="https://www.clipartmax.com/png/full/258-2582267_circled-user-male-skin-type-1-2-icon-male-user-icon.png" class="member-avatar">
+            <div>
+                <div>${p.login}</div>
+                <small>${p.role || 'Создатель'}</small>
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderTasks() {
+    const tasksList = document.getElementById('tasksList');
+    tasksList.innerHTML = tasks.map(task => {
+        const status = statuses.find(s => s.status_id === task.status_id);
+        return `
+            <div class="task" data-task-id="${task.task_id}" onclick="showTaskDetails(${task.task_id})">
+                <div class="task-title">${task.task_name}</div>
+                <div class="task-status">${status?.status_name || 'Без статуса'}</div>
+            </div>
+        `;
+    }).join('');
+}
+
+function renderRoles() {
+    const rolesList = document.getElementById('rolesList');
+    rolesList.innerHTML = roles.map(role => `
+        <div class="role-item">
+            <div class="role-header">
+                <span>${role.role_name}</span>
+                <button class="btn-delete-role" onclick="deleteRole(${role.role_id})">×</button>
+            </div>
+            <div class="role-permissions">
+                ${role.permissions.map(p => `<span class="permission-tag">${p}</span>`).join('')}
+            </div>
+        </div>
+    `).join('');
+}
+
+function renderStatuses() {
+    const statusesList = document.getElementById('statusesList');
+    statusesList.innerHTML = statuses.map(status => `
+        <div class="status-item">
+            <div class="status-header">
+                <span>${status.status_name}</span>
+                <button class="btn-delete-status" onclick="deleteStatus(${status.status_id})">×</button>
+            </div>
+            <div class="status-description">${status.status_description}</div>
+        </div>
+    `).join('');
+}
+
 // Инициализация
 document.addEventListener('DOMContentLoaded', () => {
     renderMembers();
     renderTasks();
+    renderRoles();
+    renderStatuses();
 });

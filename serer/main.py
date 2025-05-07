@@ -13,6 +13,7 @@ from model import SessionLocal, create_database, User, ChatProject, ChatParticip
 from schemas import *
 from sqlalchemy.orm import load_only
 
+
 load_dotenv()
 app = FastAPI()
 
@@ -79,7 +80,7 @@ async def get_current_user(
 
 # Эндпоинты
 @app.post("/register", response_model=UserResponse)
-def register(user: UserCreate, db: Session = Depends(get_db)):
+async def register(user: UserCreate, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.login == user.login).first()
     if db_user:
         raise HTTPException(status_code=400, detail="Login already registered")
@@ -98,7 +99,7 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     return new_user
 
 @app.post("/login", response_model=Token)
-def login(
+async def login(
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
@@ -116,11 +117,11 @@ def login(
     }
 
 @app.get("/me", response_model=UserResponse)
-def read_users_me(current_user: User = Depends(get_current_user)):
+async def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
 
 @app.post("/create_project", response_model=ProjectResponse)
-def create_project(
+async def create_project(
     project: ProjectCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -146,7 +147,7 @@ def create_project(
     return new_project
 
 @app.delete("/del_project/{project_id}")
-def delete_project(project_id: int,current_user: User = Depends(get_current_user), db: Session = Depends(get_db)): 
+async def delete_project(project_id: int,current_user: User = Depends(get_current_user), db: Session = Depends(get_db)): 
     project = db.query(Project).get(project_id)
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
@@ -159,7 +160,7 @@ def delete_project(project_id: int,current_user: User = Depends(get_current_user
     return {"message": "Project deleted"}
 
 @app.post("/create_chat")
-def create_chat(
+async def create_chat(
     chat_data: ChatCreate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -188,7 +189,7 @@ def create_chat(
     
     return {"chat_id": new_chat.chat_id}
 
-@app.post("/create_task", response_model=TaskResponse)
+@app.post("/create_task")
 def create_task(
     task_data: TaskCreate,
     current_user: User = Depends(get_current_user),
@@ -198,7 +199,6 @@ def create_task(
     if not project:
         raise HTTPException(status_code=404, detail="Project not found")
     
-    # Check permissions
     if project.creater_id != current_user.user_id:
         participant = db.query(ProjectParticipant).filter(
             ProjectParticipant.project_id == task_data.project_id,
@@ -208,20 +208,22 @@ def create_task(
             raise HTTPException(status_code=403, detail="No access")
     
     new_task = Task(
-        task_name=task_data.task_name,
-        task_description=task_data.description,
-        creator_id=current_user.user_id,
-        created_at=datetime.now(),
-        project_id=task_data.project_id
+        task_name = task_data.task_name,
+        task_description = task_data.description,
+        creator_id = current_user.user_id,
+        task_file = "123123",
+        created_at = datetime.now(),
+        project_id = task_data.project_id,
+        status_id = task_data.status_id,
     )
     
     db.add(new_task)
     db.commit()
     db.refresh(new_task)
-    return new_task
+    return None
 
 @app.get("/get_projects", response_model=list[ProjectResponse])
-def get_projects(
+async def get_projects(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -231,7 +233,7 @@ def get_projects(
     return participated
 
 @app.delete("/del_task/{task_id}", response_model=DeleteResponse)
-def delete_task(
+async def delete_task(
     task_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -261,7 +263,7 @@ def delete_task(
     return {"message": "Task deleted successfully"}
 
 @app.get("/chats/", response_model=list[ChatResponse])
-def get_user_chats(
+async def get_user_chats(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -347,7 +349,7 @@ async def send_message(
     return new_message
 
 @app.delete("/del_chat/{chat_id}")
-def delete_chat(
+async def delete_chat(
     chat_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -369,7 +371,7 @@ def delete_chat(
     return {"message": "Chat deleted successfully"}
 
 @app.get("/assigned", response_model=list[AssignedTaskResponse])
-def get_assigned_tasks(
+async def get_assigned_tasks(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -407,7 +409,7 @@ def get_assigned_tasks(
             detail=f"Ошибка при получении задач: {str(e)}"
         )
 @app.delete("/projects/{project_id}/remove_user/{user_id}")
-def remove_user_from_project(
+async def remove_user_from_project(
     project_id: int,
     user_id: int,
     current_user: User = Depends(get_current_user),
@@ -436,10 +438,11 @@ def remove_user_from_project(
     return {"message": "User removed from project"}
 
 # Эндпоинт для добавления участника в проект
-@app.post("/projects/{project_id}/add_user/{user_id}")
-def add_user_to_project(
+@app.post("/projects/{project_id}/add_user/{user_id}/{role}")
+async def add_user_to_project(
     project_id: int,
     user_id: int,
+    role: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -471,7 +474,7 @@ def add_user_to_project(
         project_id=project_id,
         user_id=user_id,
         created_at=datetime.now(),
-        id_role=None  # Можно указать роль по умолчанию
+        id_role=int(role),
     )
     
     db.add(new_participant)
@@ -479,7 +482,7 @@ def add_user_to_project(
     return {"message": "User added to project"}
 
 @app.get("/projects/{project_id}", response_model=FullProjectResponse)
-def get_project_details(
+async def get_project_details(
     project_id: int,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -517,27 +520,23 @@ def get_project_details(
 
     # Получение задач
     tasks = db.query(Task).filter(Task.project_id == project_id).all()
+    print(tasks)
     tasks_data = [{
         "task_id": t.task_id,
         "task_name": t.task_name,
-        "description": t.task_description,  # Используем правильное имя поля из БД
+        "description": t.task_description,
         "created_at": t.created_at,
         "project_id": t.project_id,
-        "creator_id": t.creator_id
+        "creator_id": t.creator_id,
+        "status_id" : t.status_id
     } for t in tasks]
 
     # Получение ролей проекта
     roles = db.query(RoleProject).filter(RoleProject.progect_id == project_id).all()
-    roles_data = [{"id": r.id, "name": r.role_name} for r in roles]
+    roles_data = [{"id": r.id, "name": r.role_name, "role_rights": r.role_rights } for r in roles]
 
-    # Получение статусов
-    statuses = db.query(Status)\
-                .join(Task, Status.status_id == Task.status_id)\
-                .filter(Task.project_id == project_id)\
-                .distinct()\
-                .all()
-    
-    statuses_data = [{"status_id": s.status_id, "status_name": s.status_name , "status_description" : s.status_description} for s in statuses]
+    status = db.query(Status).filter(Status.progect_id == project_id).all()
+    statuses_data = [{"status_id": s.status_id, "status_name": s.status_name , "status_description" : s.status_description} for s in status]
 
     return {
         "project": {
